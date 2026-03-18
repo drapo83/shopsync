@@ -6,7 +6,7 @@ importScripts('https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-comp
 
 // ⚠️  WKLEJ TE SAME DANE CO W index.html ⚠️
 firebase.initializeApp({
-  apiKey:            "AIzaSyDzzqUn6W8RqeA_1BsMpB79B_hTyt5MckU",
+  apiKey:            "WRITE YOUR API KEY",
   authDomain:        "shopsync-89898.firebaseapp.com",
   projectId:         "shopsync-89898",
   storageBucket:     "shopsync-89898.firebasestorage.app",
