@@ -1,0 +1,2475 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#16a34a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ShopSync">
+<link rel="manifest" href="manifest.json">
+<title>ShopSync 🛒</title>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap');
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --g1: #15803d; --g2: #16a34a; --g3: #22c55e; --g4: #4ade80; --glt: #dcfce7; --gxlt: #f0fdf4;
+  --r1: #dc2626; --r2: #ef4444; --rlt: #fee2e2;
+  --o1: #ea580c; --o2: #f97316; --olt: #ffedd5;
+  --b1: #1d4ed8; --b2: #3b82f6; --blt: #dbeafe;
+  --p1: #7c3aed; --p2: #8b5cf6; --plt: #ede9fe;
+  --y1: #ca8a04; --y2: #eab308; --ylt: #fef9c3;
+  --t: #0f172a; --t2: #374151; --t3: #6b7280; --t4: #9ca3af;
+  --bg: #f0fdf4; --card: #fff; --border: #d1fae5; --border2: #a7f3d0;
+  --shadow: 0 1px 8px rgba(0,0,0,.08), 0 4px 16px rgba(22,163,74,.08);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,.12), 0 2px 8px rgba(22,163,74,.12);
+  --r-xs: 8px; --r-sm: 12px; --r: 16px; --r-lg: 20px; --r-xl: 24px;
+  --font: 'Nunito', system-ui, sans-serif;
+  --nav-h: 68px;
+}
+
+html { font-size: 15px; scroll-behavior: smooth; }
+body { font-family: var(--font); background: var(--bg); color: var(--t); min-height: 100vh; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+
+/* ═══ SCROLLBAR ═══ */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+/* ═══ TYPOGRAPHY ═══ */
+.fw4{font-weight:400} .fw5{font-weight:500} .fw6{font-weight:600} .fw7{font-weight:700} .fw8{font-weight:800} .fw9{font-weight:900}
+.f10{font-size:10px} .f11{font-size:11px} .f12{font-size:12px} .f13{font-size:13px} .f14{font-size:14px} .f15{font-size:15px} .f16{font-size:16px} .f18{font-size:18px} .f20{font-size:20px} .f22{font-size:22px} .f24{font-size:24px}
+.tc{text-align:center} .ellipsis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-t{color:var(--t)} .c-t2{color:var(--t2)} .c-t3{color:var(--t3)} .c-t4{color:var(--t4)}
+.c-g{color:var(--g2)} .c-r{color:var(--r2)} .c-o{color:var(--o2)} .c-b{color:var(--b2)} .c-p{color:var(--p2)} .c-y{color:var(--y2)}
+.upper{text-transform:uppercase;letter-spacing:.06em}
+
+/* ═══ LAYOUT ═══ */
+.flex{display:flex} .flex-col{flex-direction:column} .items-center{align-items:center} .items-start{align-items:flex-start}
+.justify-between{justify-content:space-between} .justify-center{justify-content:center} .justify-end{justify-content:flex-end}
+.flex-1{flex:1} .flex-shrink-0{flex-shrink:0} .gap4{gap:4px} .gap6{gap:6px} .gap8{gap:8px} .gap10{gap:10px} .gap12{gap:12px} .gap16{gap:16px}
+.w100{width:100%} .min-w0{min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+
+/* ═══ SPACING ═══ */
+.p8{padding:8px} .p10{padding:10px} .p12{padding:12px} .p14{padding:14px} .p16{padding:16px}
+.px12{padding-left:12px;padding-right:12px} .px16{padding-left:16px;padding-right:16px}
+.py6{padding-top:6px;padding-bottom:6px} .py8{padding-top:8px;padding-bottom:8px}
+.mt4{margin-top:4px} .mt6{margin-top:6px} .mt8{margin-top:8px} .mt10{margin-top:10px} .mt12{margin-top:12px} .mt16{margin-top:16px}
+.mb4{margin-bottom:4px} .mb6{margin-bottom:6px} .mb8{margin-bottom:8px} .mb12{margin-bottom:12px} .mb16{margin-bottom:16px}
+
+/* ═══ CARDS ═══ */
+.card { background: var(--card); border: 1.5px solid var(--border); border-radius: var(--r); box-shadow: var(--shadow); }
+.card-sm { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-sm); }
+
+/* ═══ BUTTONS ═══ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: none; border-radius: var(--r-sm); font-family: var(--font); font-weight: 700;
+  cursor: pointer; transition: all .15s ease; -webkit-tap-highlight-color: transparent;
+  white-space: nowrap; user-select: none;
+}
+.btn:active { transform: scale(.95); }
+.btn-green { background: linear-gradient(135deg, var(--g1), var(--g3)); color: #fff; box-shadow: 0 4px 14px rgba(34,197,94,.35); }
+.btn-green:hover { box-shadow: 0 6px 20px rgba(34,197,94,.45); }
+.btn-outline { background: var(--bg); border: 1.5px solid var(--border2); color: var(--t2); }
+.btn-outline:hover { background: var(--glt); }
+.btn-ghost { background: transparent; color: var(--t3); }
+.btn-red { background: linear-gradient(135deg, var(--r1), var(--r2)); color: #fff; }
+.btn-orange { background: linear-gradient(135deg, var(--o1), var(--o2)); color: #fff; }
+.btn-blue { background: linear-gradient(135deg, var(--b1), var(--b2)); color: #fff; }
+.btn-purple { background: linear-gradient(135deg, var(--p1), var(--p2)); color: #fff; }
+.btn-sm { padding: 7px 14px; font-size: 13px; border-radius: var(--r-xs); }
+.btn-md { padding: 10px 18px; font-size: 14px; }
+.btn-lg { padding: 13px 20px; font-size: 15px; border-radius: var(--r); width: 100%; }
+.btn-icon { width: 40px; height: 40px; border-radius: var(--r-sm); padding: 0; font-size: 18px; }
+
+/* ═══ INPUTS ═══ */
+.input {
+  width: 100%; background: var(--bg); border: 1.5px solid var(--border2);
+  border-radius: var(--r-sm); padding: 10px 14px; font-size: 14px; font-weight: 600;
+  font-family: var(--font); color: var(--t); outline: none; transition: border .15s, box-shadow .15s;
+}
+.input:focus { border-color: var(--g2); box-shadow: 0 0 0 3px rgba(34,197,94,.15); background: #fff; }
+.input::placeholder { color: var(--t4); font-weight: 500; }
+.input-lg { font-size: 16px; padding: 12px 16px; border-radius: var(--r); }
+
+/* ═══ BADGES ═══ */
+.badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; letter-spacing: .02em;
+}
+.badge-green { background: var(--glt); color: var(--g1); }
+.badge-red   { background: var(--rlt); color: var(--r1); }
+.badge-blue  { background: var(--blt); color: var(--b1); }
+.badge-orange{ background: var(--olt); color: var(--o1); }
+.badge-purple{ background: var(--plt); color: var(--p1); }
+.badge-yellow{ background: var(--ylt); color: var(--y1); }
+.badge-gray  { background: #f3f4f6; color: var(--t3); }
+
+/* ═══ HEADER ═══ */
+.app-header {
+  background: linear-gradient(160deg, #0d5c2e 0%, var(--g1) 40%, var(--g3) 100%);
+  padding: 14px 16px 60px; position: relative; overflow: hidden;
+}
+.app-header::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 80% 0%, rgba(255,255,255,.12) 0%, transparent 60%);
+}
+.header-top { position: relative; z-index: 1; }
+.app-logo { font-size: 28px; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 10px; }
+.app-logo-icon { font-size: 32px; }
+.app-subtitle { font-size: 12px; color: rgba(255,255,255,.75); font-weight: 600; margin-top: 2px; }
+.header-avatar {
+  width: 40px; height: 40px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.6);
+  background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center;
+  font-size: 18px; cursor: pointer; color: #fff; font-weight: 800;
+}
+.header-sync {
+  display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.15);
+  border-radius: 99px; padding: 4px 10px; font-size: 11px; font-weight: 700; color: rgba(255,255,255,.9);
+}
+.sync-dot { width: 8px; height: 8px; border-radius: 50%; }
+.sync-dot.live { background: #4ade80; animation: syncpulse 2s infinite; }
+.sync-dot.connecting { background: #fbbf24; animation: syncpulse .8s infinite; }
+.sync-dot.offline { background: #f87171; }
+@keyframes syncpulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* ═══ PROGRESS CARD ═══ */
+.progress-card {
+  position: relative; z-index: 2; margin: -42px 16px 0;
+  background: #fff; border-radius: var(--r-lg); padding: 16px 18px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.12); border: 1px solid var(--border);
+}
+.progress-numbers { font-size: 32px; font-weight: 900; color: var(--g1); line-height: 1; }
+.progress-label { font-size: 12px; color: var(--t3); font-weight: 600; margin-top: 2px; }
+.progress-bar-wrap { height: 12px; background: var(--gxlt); border-radius: 99px; overflow: hidden; margin-top: 10px; }
+.progress-bar { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--g1), var(--g3), #a3e635); transition: width .5s cubic-bezier(.4,0,.2,1); position: relative; }
+.progress-bar::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent); animation: shimmer 2s infinite; }
+@keyframes shimmer { 0%{transform:translateX(-100%)} 100%{transform:translateX(200%)} }
+
+/* ═══ MAIN CONTENT ═══ */
+.main-content { padding: 14px 16px 100px; }
+
+/* ═══ SECTION HEADER ═══ */
+.sec-header { display: flex; align-items: center; justify-content: space-between; margin: 18px 0 10px; }
+.sec-title { font-size: 12px; font-weight: 800; color: var(--t4); text-transform: uppercase; letter-spacing: .08em; }
+
+/* ═══ CATEGORY STRIP ═══ */
+.cat-strip { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; }
+.cat-strip::-webkit-scrollbar { display: none; }
+.cat-chip {
+  flex-shrink: 0; display: flex; align-items: center; gap: 5px;
+  padding: 7px 14px; border-radius: 99px; font-size: 12px; font-weight: 800;
+  border: 1.5px solid var(--border2); background: var(--card); color: var(--t2);
+  cursor: pointer; transition: all .15s; white-space: nowrap; font-family: var(--font);
+}
+.cat-chip.active { background: var(--g1); border-color: var(--g1); color: #fff; }
+.cat-chip:hover:not(.active) { background: var(--glt); border-color: var(--g2); }
+
+/* ═══ QUICK GRID ═══ */
+.quick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+.quick-item {
+  background: var(--card); border: 1.5px solid var(--border);
+  border-radius: var(--r); padding: 11px 6px 9px; text-align: center;
+  cursor: pointer; transition: all .15s; user-select: none; position: relative;
+}
+.quick-item:active { transform: scale(.91); background: var(--glt); border-color: var(--g2); }
+.quick-item.in-list::after {
+  content: '✓'; position: absolute; top: 4px; right: 6px;
+  font-size: 9px; font-weight: 900; color: var(--g2);
+}
+.qi-emoji { font-size: 30px; line-height: 1.1; }
+.qi-name { font-size: 10px; font-weight: 700; color: var(--t2); margin-top: 4px; line-height: 1.2; }
+.qi-badge { font-size: 9px; color: var(--g2); font-weight: 700; }
+
+/* ═══ ADD FORM ═══ */
+.add-form { background: var(--card); border: 1.5px solid var(--border); border-radius: var(--r-lg); padding: 16px; box-shadow: var(--shadow); }
+.form-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.form-row:last-child { margin-bottom: 0; }
+.qty-ctrl { display: flex; align-items: center; background: var(--bg); border: 1.5px solid var(--border2); border-radius: var(--r-sm); overflow: hidden; flex-shrink: 0; }
+.qty-btn { width: 38px; height: 44px; background: none; border: none; font-size: 20px; font-weight: 900; color: var(--g1); cursor: pointer; font-family: var(--font); }
+.qty-btn:active { background: var(--glt); }
+.qty-val { width: 32px; text-align: center; font-size: 15px; font-weight: 900; color: var(--t); }
+
+/* ═══ ITEM LIST ═══ */
+.items-container { display: flex; flex-direction: column; gap: 8px; }
+.item-card {
+  background: var(--card); border: 1.5px solid var(--border); border-radius: var(--r);
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  box-shadow: var(--shadow); transition: all .2s ease; position: relative; overflow: hidden;
+  touch-action: pan-y;
+}
+.item-card.bought { background: var(--gxlt); border-color: var(--border2); opacity: .72; }
+.item-card.buying { border-color: var(--y2); background: var(--ylt); }
+
+/* delete swipe layer */
+.item-delete-layer {
+  position: absolute; right: 0; top: 0; bottom: 0; width: 72px;
+  background: var(--r2); display: flex; align-items: center; justify-content: center;
+  font-size: 22px; color: #fff; transform: translateX(72px); transition: transform .2s;
+  border-radius: 0 var(--r) var(--r) 0;
+}
+.item-card.swipe-reveal .item-delete-layer { transform: translateX(0); }
+.item-card.swipe-reveal { transform: translateX(-72px); }
+
+/* ─ Check button ─ */
+.item-check {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  border: 2.5px solid var(--border2); background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all .2s; font-size: 16px;
+}
+.item-check:active { transform: scale(.88); }
+.item-check.checked { background: var(--g2); border-color: var(--g2); color: #fff; }
+.item-check.buying { background: var(--y2); border-color: var(--y2); color: #fff; animation: spin .6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.item-emoji { font-size: 28px; flex-shrink: 0; }
+.item-body { flex: 1; min-width: 0; }
+.item-name { font-size: 15px; font-weight: 700; color: var(--t); }
+.item-name.striked { text-decoration: line-through; color: var(--t4); }
+.item-meta { font-size: 11px; color: var(--t4); font-weight: 600; margin-top: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.item-buyer { font-size: 10px; color: var(--g1); font-weight: 700; background: var(--glt); padding: 2px 7px; border-radius: 99px; }
+
+/* ─ qty inline ─ */
+.item-qty-ctrl { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+.iqbtn { width: 24px; height: 24px; border: none; border-radius: 6px; background: var(--glt); font-size: 16px; font-weight: 900; color: var(--g1); cursor: pointer; font-family: var(--font); display: flex; align-items: center; justify-content: center; }
+.iqbtn:active { background: var(--border2); }
+.iq-val { font-size: 14px; font-weight: 800; min-width: 22px; text-align: center; color: var(--t); }
+
+.item-del { background: none; border: none; font-size: 17px; cursor: pointer; color: var(--t4); padding: 4px; opacity: .5; }
+.item-del:active { opacity: 1; color: var(--r2); }
+
+/* ═══ SECTION DIVIDER ═══ */
+.bought-divider {
+  display: flex; align-items: center; gap: 8px; margin: 12px 0 8px;
+  font-size: 11px; font-weight: 800; color: var(--t4); text-transform: uppercase; letter-spacing: .06em;
+}
+.bought-divider::before, .bought-divider::after { content:''; flex:1; height:1px; background:var(--border); }
+
+/* ═══ EMPTY STATE ═══ */
+.empty-state { text-align: center; padding: 48px 24px; }
+.empty-icon { font-size: 64px; opacity: .6; }
+.empty-title { font-size: 18px; font-weight: 800; color: var(--t2); margin: 12px 0 4px; }
+.empty-sub { font-size: 13px; color: var(--t3); line-height: 1.6; }
+
+/* ═══ BOTTOM NAV ═══ */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(255,255,255,.97); backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border); height: var(--nav-h);
+  display: flex; align-items: stretch; padding: 0 8px;
+  box-shadow: 0 -4px 24px rgba(0,0,0,.08);
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; cursor: pointer; border-radius: var(--r); padding: 4px;
+  transition: all .15s; position: relative;
+}
+.nav-item:active { background: var(--gxlt); }
+.nav-item.active .nav-icon { color: var(--g1); }
+.nav-item.active .nav-label { color: var(--g1); font-weight: 800; }
+.nav-icon { font-size: 22px; color: var(--t4); transition: all .15s; }
+.nav-label { font-size: 10px; font-weight: 700; color: var(--t4); }
+.nav-badge {
+  position: absolute; top: 6px; right: calc(50% - 20px);
+  min-width: 16px; height: 16px; background: var(--r2); color: #fff;
+  border-radius: 99px; font-size: 9px; font-weight: 900; display: flex; align-items: center; justify-content: center; padding: 0 3px;
+}
+
+/* FAB add button in nav */
+.nav-fab {
+  flex-shrink: 0; width: 54px; height: 54px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--g1), var(--g3));
+  box-shadow: 0 4px 16px rgba(34,197,94,.45);
+  display: flex; align-items: center; justify-content: center; font-size: 28px; color: #fff;
+  cursor: pointer; border: none; margin: 0 8px; align-self: center; font-family: var(--font);
+  transition: all .15s;
+}
+.nav-fab:active { transform: scale(.9); }
+
+/* ═══ MODAL ═══ */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 500;
+  display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity .2s;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal-sheet {
+  background: var(--card); border-radius: var(--r-xl) var(--r-xl) 0 0; width: 100%; max-width: 520px;
+  padding: 0 0 32px; transform: translateY(100%); transition: transform .3s cubic-bezier(.32,1,.4,1);
+  max-height: 92vh; overflow-y: auto; box-shadow: 0 -8px 40px rgba(0,0,0,.2);
+}
+.modal-overlay.open .modal-sheet { transform: translateY(0); }
+.modal-handle { width: 40px; height: 4px; background: var(--border2); border-radius: 99px; margin: 14px auto 6px; }
+.modal-header { padding: 6px 20px 16px; border-bottom: 1px solid var(--border); }
+.modal-title { font-size: 18px; font-weight: 900; color: var(--t); }
+.modal-body { padding: 20px; }
+.modal-footer { padding: 0 20px; display: flex; flex-direction: column; gap: 8px; }
+
+/* ═══ TABS ═══ */
+.tabs { display: flex; background: var(--bg); border-radius: var(--r); padding: 4px; gap: 4px; }
+.tab { flex: 1; padding: 9px 8px; border-radius: var(--r-sm); font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; transition: all .15s; color: var(--t3); border: none; background: none; font-family: var(--font); }
+.tab.active { background: var(--card); color: var(--g1); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+
+/* ═══ PAGE VIEWS ═══ */
+.page-view { display: none; }
+.page-view.active { display: block; }
+
+/* ═══ REPORTS PAGE ═══ */
+.report-day-card { background: var(--card); border: 1.5px solid var(--border); border-radius: var(--r-lg); margin-bottom: 12px; overflow: hidden; }
+.report-day-header { padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+.report-day-date { font-size: 15px; font-weight: 800; color: var(--t); }
+.report-day-meta { font-size: 12px; color: var(--t3); font-weight: 600; margin-top: 2px; }
+.report-day-total { font-size: 20px; font-weight: 900; color: var(--g1); }
+.report-day-body { padding: 0 16px 14px; border-top: 1px solid var(--border); }
+.report-item-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--gxlt); }
+.report-item-row:last-child { border-bottom: none; }
+.report-receipt { background: var(--gxlt); border-radius: var(--r); padding: 10px 12px; margin-top: 8px; display: flex; align-items: center; justify-content: space-between; }
+
+/* ═══ STATS PAGE ═══ */
+.stats-card { background: var(--card); border: 1.5px solid var(--border); border-radius: var(--r-lg); padding: 16px; margin-bottom: 12px; }
+.stat-big { font-size: 36px; font-weight: 900; color: var(--g1); line-height: 1; }
+.stat-label { font-size: 12px; color: var(--t3); font-weight: 600; margin-top: 2px; }
+
+/* spend bar */
+.spend-bar-wrap { margin-top: 6px; }
+.spend-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.spend-bar-label { font-size: 12px; font-weight: 700; color: var(--t2); min-width: 80px; }
+.spend-bar-bg { flex: 1; height: 14px; background: var(--gxlt); border-radius: 99px; overflow: hidden; }
+.spend-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--g1), var(--g3)); }
+.spend-bar-val { font-size: 12px; font-weight: 800; color: var(--t2); min-width: 56px; text-align: right; }
+
+/* ═══ RECEIPT MODAL ═══ */
+.receipt-form { }
+.receipt-amount-wrap { position: relative; }
+.receipt-amount-wrap .currency { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 18px; font-weight: 800; color: var(--g1); }
+.receipt-amount { padding-left: 36px !important; font-size: 24px !important; font-weight: 900 !important; }
+
+/* ═══ USER SETUP ═══ */
+.user-setup { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 32px 24px; text-align: center; background: linear-gradient(160deg, var(--gxlt), #fff); }
+.user-setup-icon { font-size: 72px; margin-bottom: 16px; }
+.user-emoji-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 16px 0; }
+.user-emoji-opt { width: 48px; height: 48px; border-radius: 50%; border: 2.5px solid var(--border2); background: var(--bg); font-size: 24px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .15s; }
+.user-emoji-opt.selected { border-color: var(--g1); background: var(--glt); transform: scale(1.1); }
+
+/* ═══ NOTIFICATION BANNER ═══ */
+.notif-banner {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 600;
+  background: linear-gradient(135deg, var(--g1), var(--g2));
+  color: #fff; padding: 12px 16px; display: flex; align-items: center; gap: 10px;
+  transform: translateY(-100%); transition: transform .3s; box-shadow: 0 4px 16px rgba(22,163,74,.4);
+}
+.notif-banner.show { transform: translateY(0); }
+.notif-banner-text { flex: 1; font-size: 13px; font-weight: 700; }
+.notif-close { background: none; border: none; color: #fff; font-size: 18px; cursor: pointer; }
+
+/* ═══ TOAST ═══ */
+.toast {
+  position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%) translateY(16px);
+  background: #1a1a2e; color: #fff; border-radius: var(--r); padding: 11px 20px;
+  font-size: 13px; font-weight: 700; z-index: 700; opacity: 0;
+  transition: all .25s; pointer-events: none; white-space: nowrap; box-shadow: 0 4px 20px rgba(0,0,0,.25);
+  font-family: var(--font); max-width: 90vw; white-space: normal; text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ═══ ONLINE STATUS ═══ */
+.offline-bar {
+  background: var(--r2); color: #fff; text-align: center; font-size: 12px; font-weight: 700;
+  padding: 6px; display: none;
+}
+.offline-bar.show { display: block; }
+
+/* ═══ INSTALL PROMPT ═══ */
+.install-prompt {
+  background: linear-gradient(135deg, var(--p1), var(--p2));
+  border-radius: var(--r-lg); padding: 16px; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 12px; display: none;
+}
+.install-prompt.show { display: flex; }
+
+/* responsive tweaks */
+@media (min-width: 420px) { .quick-grid { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); } }
+@media (max-width: 360px) { .quick-grid { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); } }
+</style>
+</head>
+<body>
+
+<!-- Offline bar -->
+<div class="offline-bar" id="offlineBar">📵 Brak połączenia — pracujesz offline</div>
+
+<!-- Notification banner -->
+<div class="notif-banner" id="notifBanner">
+  <span id="notifBannerIcon">🔔</span>
+  <span class="notif-banner-text" id="notifBannerText"></span>
+  <button class="notif-close" onclick="closeNotifBanner()">✕</button>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     USER SETUP SCREEN
+══════════════════════════════════════════════════════════════ -->
+<div id="userSetupScreen" class="user-setup" style="display:none;">
+  <div class="user-setup-icon">🛒</div>
+  <div class="f22 fw9 c-t">Witaj w ShopSync!</div>
+  <div class="f14 c-t3 mt8 mb16" style="line-height:1.6">Jak mają Cię znać inni domownicy<br>korzystający z tej listy?</div>
+  <div style="width:100%;max-width:320px;">
+    <input class="input input-lg" id="userNameInput" placeholder="Twoje imię (np. Marcin)" maxlength="20">
+    <div class="f12 fw7 c-t3 mt12 mb8 tc">Wybierz avatara:</div>
+    <div class="user-emoji-grid" id="emojiGrid"></div>
+    <button class="btn btn-green btn-lg mt16" onclick="saveUser()">Zacznij 🚀</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     MAIN APP
+══════════════════════════════════════════════════════════════ -->
+<div id="mainApp" style="display:none;">
+
+  <!-- HEADER -->
+  <div class="app-header">
+    <div class="header-top flex items-center justify-between">
+      <div>
+        <div class="app-logo"><span class="app-logo-icon">🛒</span> ShopSync</div>
+        <div class="app-subtitle" id="listNameDisplay">Moja lista zakupów</div>
+      </div>
+      <div class="flex gap8 items-center">
+        <div class="header-sync">
+          <div class="sync-dot connecting" id="syncDot"></div>
+          <span id="syncLabel">łączenie...</span>
+        </div>
+        <div class="header-avatar" id="headerAvatar" onclick="openUserModal()">?</div>
+      </div>
+    </div>
+    <!-- Store input -->
+    <div class="flex items-center gap8 mt12" style="position:relative;z-index:1">
+      <span style="font-size:20px">🏪</span>
+      <input class="input" id="storeInput" placeholder="Sklep (opcjonalnie)..." style="background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.35);color:#fff;" maxlength="40">
+    </div>
+  </div>
+
+  <!-- PROGRESS CARD -->
+  <div class="progress-card">
+    <div class="flex items-center justify-between mb8">
+      <div>
+        <div class="progress-numbers" id="progressNums">0<span class="f16 c-t3">/0</span></div>
+        <div class="progress-label" id="progressLabel">pozycji do kupienia</div>
+      </div>
+      <div class="flex flex-col items-end gap4">
+        <div class="f14 fw8 c-g" id="progressPct">0%</div>
+        <div class="badge badge-green" id="activeUsersBadge" style="display:none;">
+          <span>👥</span> <span id="activeUsersCount">1</span> aktywnych
+        </div>
+      </div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progressBar" style="width:0%;min-width:0"></div>
+    </div>
+  </div>
+
+  <!-- INSTALL PROMPT -->
+  <div class="install-prompt" id="installPrompt" style="margin:12px 16px 0;">
+    <span style="font-size:28px">📲</span>
+    <div class="flex-1">
+      <div class="f13 fw800" style="color:#fff;">Dodaj do ekranu głównego</div>
+      <div class="f11" style="color:rgba(255,255,255,.8)">Działa jak aplikacja!</div>
+    </div>
+    <button class="btn btn-sm" style="background:rgba(255,255,255,.25);color:#fff;border:1px solid rgba(255,255,255,.4)" onclick="installApp()">Instaluj</button>
+    <button class="btn-ghost btn-sm" style="color:rgba(255,255,255,.6);font-size:18px;" onclick="dismissInstall()">✕</button>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+
+    <!-- ── PAGE: LISTA ── -->
+    <div class="page-view active" id="pageList">
+
+      <!-- Category + Quick add -->
+      <div class="sec-header">
+        <span class="sec-title">Szybkie dodawanie</span>
+        <button class="btn btn-sm btn-outline" onclick="toggleQuickGrid()" id="quickToggleBtn">Zwiń ▲</button>
+      </div>
+      <div id="quickSection">
+        <div class="cat-strip" id="catStrip"></div>
+        <div class="quick-grid" id="quickGrid"></div>
+      </div>
+
+      <!-- Add form -->
+      <div class="sec-header" style="margin-top:18px">
+        <span class="sec-title">Dodaj produkt</span>
+      </div>
+      <div class="add-form">
+        <div class="form-row">
+          <input class="input flex-1" id="nameInput" placeholder="🔍 Nazwa produktu..." maxlength="60" autocomplete="off" autocorrect="off">
+          <div class="qty-ctrl">
+            <button class="qty-btn" onclick="changeAddQty(-1)">−</button>
+            <div class="qty-val" id="addQtyDisplay">1</div>
+            <button class="qty-btn" onclick="changeAddQty(1)">+</button>
+          </div>
+        </div>
+        <div class="form-row">
+          <input class="input flex-1" id="noteInput" placeholder="Notatka (marka, smak...)" maxlength="50" style="font-size:13px">
+          <select class="input" id="unitSelect" style="flex:0 0 90px;font-size:13px">
+            <option>szt</option><option>kg</option><option>g</option>
+            <option>l</option><option>ml</option><option>opak</option>
+            <option>butelka</option><option>puszka</option><option>worek</option>
+          </select>
+        </div>
+        <button class="btn btn-green btn-lg" onclick="addItem()">
+          <span style="font-size:20px">＋</span> Dodaj do listy
+        </button>
+      </div>
+
+      <!-- List items -->
+      <div class="sec-header" style="margin-top:18px">
+        <span class="sec-title" id="listTitle">Lista zakupów</span>
+        <div class="flex gap6 items-center">
+          <span class="f12 fw7 c-t4" id="listCountLabel"></span>
+          <button class="btn btn-sm btn-ghost" onclick="toggleShowBought()" id="showBoughtBtn" style="font-size:18px;" title="Pokaż/Ukryj kupione">👁</button>
+        </div>
+      </div>
+      <div class="items-container" id="itemsContainer"></div>
+      <div class="empty-state" id="emptyState" style="display:none">
+        <div class="empty-icon">🧺</div>
+        <div class="empty-title">Lista jest pusta!</div>
+        <div class="empty-sub">Dodaj produkty wyżej lub wybierz<br>z szybkiego wyboru powyżej</div>
+      </div>
+
+      <!-- Clear bought + Add receipt -->
+      <div class="flex gap8 mt16" id="actionRow" style="display:none!important">
+        <button class="btn btn-outline flex-1 btn-md" onclick="clearBought()">🧹 Usuń kupione</button>
+        <button class="btn btn-green flex-1 btn-md" onclick="openReceiptModal()">🧾 Dodaj rachunek</button>
+      </div>
+
+    </div><!-- /pageList -->
+
+    <!-- ── PAGE: RAPORTY ── -->
+    <div class="page-view" id="pageReports">
+      <div class="sec-header">
+        <span class="sec-title">Raporty zakupów</span>
+        <select class="btn btn-sm btn-outline" id="reportRange" onchange="renderReports()" style="font-weight:700;cursor:pointer">
+          <option value="7">7 dni</option>
+          <option value="30" selected>30 dni</option>
+          <option value="90">3 miesiące</option>
+        </select>
+      </div>
+
+      <!-- Summary stats -->
+      <div class="grid2 gap10 mb12">
+        <div class="stats-card">
+          <div class="stat-big" id="reportTotalSpend">0 zł</div>
+          <div class="stat-label">Łączne wydatki</div>
+        </div>
+        <div class="stats-card">
+          <div class="stat-big" id="reportTotalItems">0</div>
+          <div class="stat-label">Kupionych produktów</div>
+        </div>
+      </div>
+      <div class="stats-card mb12">
+        <div class="f13 fw800 c-t2 mb10">Wydatki według sklepu</div>
+        <div id="storeSpendBars"></div>
+      </div>
+
+      <!-- Daily reports -->
+      <div id="dailyReports"></div>
+      <div class="empty-state" id="emptyReports" style="display:none">
+        <div class="empty-icon">📊</div>
+        <div class="empty-title">Brak danych</div>
+        <div class="empty-sub">Raporty pojawią się po zakupach<br>i dodaniu rachunków</div>
+      </div>
+    </div><!-- /pageReports -->
+
+    <!-- ── PAGE: STATYSTYKI ── -->
+    <div class="page-view" id="pageStats">
+      <div class="sec-header">
+        <span class="sec-title">Analizy wydatków</span>
+      </div>
+
+      <div class="stats-card mb12">
+        <div class="f13 fw800 c-t2 mb10">Wydatki w ostatnich tygodniach</div>
+        <div id="weeklyBars"></div>
+      </div>
+
+      <div class="stats-card mb12">
+        <div class="f13 fw800 c-t2 mb12">Top 10 najczęściej kupowanych</div>
+        <div id="topProductsBars"></div>
+      </div>
+
+      <div class="grid2 gap10 mb12">
+        <div class="stats-card">
+          <div class="stat-big" id="statAvgBasket">0 zł</div>
+          <div class="stat-label">Śr. wartość koszyka</div>
+        </div>
+        <div class="stats-card">
+          <div class="stat-big" id="statShoppingDays">0</div>
+          <div class="stat-label">Dni z zakupami</div>
+        </div>
+      </div>
+      <div class="stats-card mb12">
+        <div class="f13 fw800 c-t2 mb10">Ulubiony sklep</div>
+        <div class="f20 fw900 c-g" id="statFavStore">—</div>
+      </div>
+    </div><!-- /pageStats -->
+
+    <!-- ── PAGE: USTAWIENIA ── -->
+    <div class="page-view" id="pageSettings">
+      <div class="sec-header"><span class="sec-title">Ustawienia</span></div>
+
+      <!-- User info -->
+      <div class="card p16 mb12">
+        <div class="f13 fw800 c-t3 upper mb10">Twój profil</div>
+        <div class="flex items-center gap12">
+          <div style="font-size:40px" id="settingsAvatar">👤</div>
+          <div class="flex-1">
+            <div class="f16 fw800" id="settingsName">—</div>
+            <div class="f12 c-t3 mt2" id="settingsId">—</div>
+          </div>
+          <button class="btn btn-sm btn-outline" onclick="openUserModal()">Edytuj</button>
+        </div>
+      </div>
+
+      <!-- List sharing -->
+      <div class="card p16 mb12">
+        <div class="f13 fw800 c-t3 upper mb10">Udostępnianie listy</div>
+        <div class="f13 c-t2 mb12" style="line-height:1.6">Wyślij ten link innym domownikom — po otwarciu będą widzieć i edytować tę samą listę w czasie rzeczywistym.</div>
+        <div class="flex gap8 mb8">
+          <div class="input flex-1 f12" id="shareLinkDisplay" style="cursor:text;word-break:break-all;"></div>
+          <button class="btn btn-green btn-md" onclick="copyShareLink()" style="flex-shrink:0">Kopiuj</button>
+        </div>
+        <button class="btn btn-blue btn-lg" onclick="shareNative()">📱 Wyślij przez WhatsApp / SMS</button>
+      </div>
+
+      <!-- Push notifications -->
+      <div class="card p16 mb12">
+        <div class="f13 fw800 c-t3 upper mb10">Powiadomienia Push</div>
+        <div class="f13 c-t2 mb12" style="line-height:1.6">Otrzymuj powiadomienia gdy ktoś doda produkt do listy lub oznaczy zakup.</div>
+        <button class="btn btn-purple btn-lg" id="notifBtn" onclick="requestNotifications()">🔔 Włącz powiadomienia</button>
+        <div class="f12 c-t4 mt8 tc" id="notifStatus">Status: nieaktywne</div>
+      </div>
+
+      <!-- PWA install -->
+      <div class="card p16 mb12">
+        <div class="f13 fw800 c-t3 upper mb10">Zainstaluj aplikację</div>
+        <div class="f13 c-t2 mb12" style="line-height:1.6">Dodaj ShopSync do ekranu głównego telefonu — działa jak natywna aplikacja, dostępna offline.</div>
+        <button class="btn btn-orange btn-lg" onclick="installApp()">📲 Dodaj do ekranu głównego</button>
+        <div class="f12 c-t3 mt10 fw7">iOS: Safari → 📤 → Dodaj do ekranu głównego<br>Android: Chrome → ⋮ → Dodaj do ekranu głównego</div>
+      </div>
+
+      <!-- Danger zone -->
+      <div class="card p16 mb12" style="border-color:var(--rlt)">
+        <div class="f13 fw800 c-r upper mb10">Strefa niebezpieczna</div>
+        <button class="btn btn-red btn-lg mb8" onclick="clearAllBought()">🧹 Usuń wszystkie kupione</button>
+        <button class="btn btn-outline btn-lg" style="border-color:var(--r2);color:var(--r2)" onclick="resetApp()">⚠️ Resetuj aplikację</button>
+      </div>
+    </div><!-- /pageSettings -->
+
+  </div><!-- /main-content -->
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" id="navList" onclick="switchPage('list')">
+      <div class="nav-icon">🛒</div>
+      <div class="nav-label">Lista</div>
+      <div class="nav-badge" id="navBadge" style="display:none">0</div>
+    </div>
+    <button class="nav-fab" onclick="scrollToAddForm()" title="Dodaj produkt">＋</button>
+    <div class="nav-item" id="navReports" onclick="switchPage('reports')">
+      <div class="nav-icon">📊</div>
+      <div class="nav-label">Raporty</div>
+    </div>
+    <div class="nav-item" id="navStats" onclick="switchPage('stats')">
+      <div class="nav-icon">📈</div>
+      <div class="nav-label">Statystyki</div>
+    </div>
+    <div class="nav-item" id="navSettings" onclick="switchPage('settings')">
+      <div class="nav-icon">⚙️</div>
+      <div class="nav-label">Opcje</div>
+    </div>
+  </nav>
+
+</div><!-- /mainApp -->
+
+<!-- ══════════════════════════════════════════════════════════════
+     MODALS
+══════════════════════════════════════════════════════════════ -->
+
+<!-- RECEIPT MODAL -->
+<div class="modal-overlay" id="receiptModal">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">🧾 Dodaj rachunek</div>
+      <div class="f13 c-t3 mt4">Wpisz łączną kwotę za zakupy i sklep</div>
+    </div>
+    <div class="modal-body">
+      <div class="f13 fw700 c-t2 mb6">Kwota rachunku (zł)</div>
+      <div class="receipt-amount-wrap mb14">
+        <span class="currency">zł</span>
+        <input class="input input-lg receipt-amount" id="receiptAmount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
+      </div>
+      <div class="f13 fw700 c-t2 mb6">Sklep</div>
+      <input class="input mb14" id="receiptStore" placeholder="np. Biedronka, Lidl, Żabka..." maxlength="40">
+      <div class="f13 fw700 c-t2 mb6">Notatka (opcjonalnie)</div>
+      <input class="input" id="receiptNote" placeholder="np. zakupy tygodniowe" maxlength="60">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-green btn-lg" onclick="saveReceipt()">💾 Zapisz rachunek</button>
+      <button class="btn btn-outline btn-lg" onclick="closeModal('receiptModal')">Anuluj</button>
+    </div>
+  </div>
+</div>
+
+<!-- USER MODAL -->
+<div class="modal-overlay" id="userModal" onclick="closeModal('userModal')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><div class="modal-title">👤 Twój profil</div></div>
+    <div class="modal-body">
+      <div class="f13 fw700 c-t2 mb6">Imię</div>
+      <input class="input mb14" id="editNameInput" placeholder="Twoje imię" maxlength="20">
+      <div class="f13 fw700 c-t2 mb8">Avatar</div>
+      <div class="user-emoji-grid" id="editEmojiGrid"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-green btn-lg" onclick="updateUser()">💾 Zapisz</button>
+      <button class="btn btn-outline btn-lg" onclick="closeModal('userModal')">Anuluj</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════════════════════ -->
+<script>
+// ════════════════════════════════════════════════════════════════
+//  CONFIG — replace with your Firebase project details
+// ════════════════════════════════════════════════════════════════
+const FIREBASE_CONFIG = {
+  // ⚠️  WKLEJ TUTAJ SWOJE DANE Z FIREBASE CONSOLE ⚠️
+  apiKey:            "AIzaSyDzzqUn6W8RqeA_1BsMpB79B_hTyt5MckU",
+  authDomain:        "shopsync-89898.firebaseapp.com",
+  projectId:         "shopsync-89898",
+  storageBucket:     "shopsync-89898.firebasestorage.app",
+  messagingSenderId: "240244432152",
+  appId:             "1:240244432152:web:66f8fd5b67f51d3236126d",
+  databaseURL:       "https://shopsync-89898-default-rtdb.europe-west1.firebasedatabase.app/"
+};
+const VAPID_KEY = "BL_6EMus9l0Gyxq_TfXRwClA42TX8_vx_GWNHyKnACKkpByQ5REZlgb4VvugQFJgSZ8_vE57dEhEDe7Sfccnz78"; 
+
+// Z Firebase Console → Project Settings → Cloud Messaging
+
+// ════════════════════════════════════════════════════════════════
+//  PRODUCT DATABASE — 300+ produktów, 17 kategorii  v3
+//  Poprawki: emoji, jednostki, brak duplikatów, nowe kategorie
+// ════════════════════════════════════════════════════════════════
+const CATEGORIES = [
+  {id:'top',       label:'Top 10',    emoji:'⭐'},
+  {id:'ostatnie',  label:'Ostatnie',  emoji:'🕐'},
+  {id:'all',       label:'Wszystko',  emoji:'🛒'},
+  {id:'warzywa',   label:'Warzywa',   emoji:'🥦'},
+  {id:'owoce',     label:'Owoce',     emoji:'🍎'},
+  {id:'nabiał',    label:'Nabiał',    emoji:'🥛'},
+  {id:'pieczywo',  label:'Pieczywo',  emoji:'🍞'},
+  {id:'mięso',     label:'Mięso',     emoji:'🥩'},
+  {id:'ryby',      label:'Ryby',      emoji:'🐟'},
+  {id:'napoje',    label:'Napoje',    emoji:'🧃'},
+  {id:'suche',     label:'Suche',     emoji:'🌾'},
+  {id:'przyprawy', label:'Przyprawy', emoji:'🌶️'},
+  {id:'słodycze',  label:'Słodycze',  emoji:'🍬'},
+  {id:'gotowe',    label:'Gotowe',    emoji:'🥡'},
+  {id:'chemia',    label:'Chemia',    emoji:'🧴'},
+  {id:'mrożone',   label:'Mrożone',   emoji:'🧊'},
+  {id:'dziecko',   label:'Dziecko',   emoji:'👶'},
+  {id:'zwierzęta', label:'Zwierzęta', emoji:'🐾'},
+  {id:'imprezy',   label:'Imprezy',   emoji:'🎉'},
+];
+
+const PRODUCTS = [
+  // ════════════ WARZYWA ════════════
+  // Podstawowe (ogólne)
+  {name:'Pomidory',            emoji:'🍅', cat:'warzywa',  unit:'kg'},
+  {name:'Ogórek',              emoji:'🥒', cat:'warzywa',  unit:'szt'},
+  {name:'Ogórek gruntowy',     emoji:'🥒', cat:'warzywa',  unit:'szt'},
+  {name:'Ogórki kiszone',      emoji:'🫙', cat:'warzywa',  unit:'słoik'},
+  {name:'Marchew',             emoji:'🥕', cat:'warzywa',  unit:'kg'},
+  {name:'Ziemniaki',           emoji:'🥔', cat:'warzywa',  unit:'kg'},
+  {name:'Cebula biała',        emoji:'🧅', cat:'warzywa',  unit:'kg'},
+  {name:'Cebula czerwona',     emoji:'🧅', cat:'warzywa',  unit:'kg'},
+  {name:'Cebula dymka',        emoji:'🌿', cat:'warzywa',  unit:'pęczek'},
+  {name:'Szczypiorek',         emoji:'🌱', cat:'warzywa',  unit:'pęczek'},
+  {name:'Czosnek',             emoji:'🧄', cat:'warzywa',  unit:'szt'},
+  {name:'Papryka czerwona',    emoji:'🫑', cat:'warzywa',  unit:'szt'},
+  {name:'Papryka żółta',       emoji:'🫑', cat:'warzywa',  unit:'szt'},
+  {name:'Papryka zielona',     emoji:'🫑', cat:'warzywa',  unit:'szt'},
+  {name:'Szpinak',             emoji:'🥬', cat:'warzywa',  unit:'opak'},
+  {name:'Brokuł',              emoji:'🥦', cat:'warzywa',  unit:'szt'},
+  {name:'Kalafior',            emoji:'🥦', cat:'warzywa',  unit:'szt'},
+  {name:'Kapusta biała',       emoji:'🥬', cat:'warzywa',  unit:'szt'},
+  {name:'Kapusta czerwona',    emoji:'🥬', cat:'warzywa',  unit:'szt'},
+  {name:'Kapusta pekińska',    emoji:'🥬', cat:'warzywa',  unit:'szt'},
+  {name:'Kapusta kiszona',     emoji:'🫙', cat:'warzywa',  unit:'opak'},
+  {name:'Sałata masłowa',      emoji:'🥗', cat:'warzywa',  unit:'szt'},
+  {name:'Sałata lodowa',       emoji:'🥗', cat:'warzywa',  unit:'szt'},
+  {name:'Mix sałat',           emoji:'🥗', cat:'warzywa',  unit:'opak'},
+  {name:'Rukola',              emoji:'🌿', cat:'warzywa',  unit:'opak'},
+  {name:'Natka pietruszki',    emoji:'🌿', cat:'warzywa',  unit:'pęczek'},
+  {name:'Pietruszka (korzeń)', emoji:'🥕', cat:'warzywa',  unit:'szt'},
+  {name:'Koperek',             emoji:'🌿', cat:'warzywa',  unit:'pęczek'},
+  {name:'Seler naciowy',       emoji:'🌿', cat:'warzywa',  unit:'pęczek'},
+  {name:'Seler korzeniowy',    emoji:'🥬', cat:'warzywa',  unit:'szt'},
+  {name:'Por',                 emoji:'🌿', cat:'warzywa',  unit:'szt'},
+  {name:'Rzodkiewka',          emoji:'🍅', cat:'warzywa',  unit:'pęczek'},
+  {name:'Bakłażan',            emoji:'🍆', cat:'warzywa',  unit:'szt'},
+  {name:'Cukinia',             emoji:'🥒', cat:'warzywa',  unit:'szt'},
+  {name:'Dynia',               emoji:'🎃', cat:'warzywa',  unit:'szt'},
+  {name:'Groszek cukrowy',     emoji:'🫛', cat:'warzywa',  unit:'opak'},
+  {name:'Fasolka szparagowa',  emoji:'🫘', cat:'warzywa',  unit:'opak'},
+  {name:'Awokado',             emoji:'🥑', cat:'warzywa',  unit:'szt'},
+  {name:'Kukurydza',           emoji:'🌽', cat:'warzywa',  unit:'szt'},
+  {name:'Szparagi',            emoji:'🌿', cat:'warzywa',  unit:'pęczek'},
+  {name:'Burak',               emoji:'🔴', cat:'warzywa',  unit:'szt'},
+  {name:'Pieczarki',           emoji:'🍄', cat:'warzywa',  unit:'opak'},
+  {name:'Grzyby leśne',        emoji:'🍄', cat:'warzywa',  unit:'opak'},
+  {name:'Bataty',              emoji:'🍠', cat:'warzywa',  unit:'kg'},
+  {name:'Jarmuż',              emoji:'🥬', cat:'warzywa',  unit:'opak'},
+  {name:'Radicchio',           emoji:'🥬', cat:'warzywa',  unit:'szt'},
+  {name:'Botwinka',            emoji:'🌿', cat:'warzywa',  unit:'pęczek'},
+  {name:'Rzepa',               emoji:'🥔', cat:'warzywa',  unit:'szt'},
+  // Pomidory — odmiany
+  {name:'Pomidory koktajlowe', emoji:'🍅', cat:'warzywa',  unit:'opak'},
+  {name:'Pomidory malinowe',   emoji:'🍅', cat:'warzywa',  unit:'kg'},
+  {name:'Pomidory cherry',     emoji:'🍅', cat:'warzywa',  unit:'opak'},
+  {name:'Pomidory na gałązce', emoji:'🍅', cat:'warzywa',  unit:'opak'},
+  {name:'Pomidory suszone',    emoji:'🍅', cat:'warzywa',  unit:'słoik'},
+  // Sałaty — odmiany
+  {name:'Roszponka',           emoji:'🌿', cat:'warzywa',  unit:'opak'},
+  {name:'Szpinak baby',        emoji:'🌿', cat:'warzywa',  unit:'opak'},
+  {name:'Pietruszka liściasta',emoji:'🌿', cat:'warzywa',  unit:'pęczek'},
+
+  // ════════════ OWOCE ════════════
+  {name:'Jabłka',              emoji:'🍎', cat:'owoce',    unit:'kg'},
+  {name:'Banany',              emoji:'🍌', cat:'owoce',    unit:'kg'},
+  {name:'Pomarańcze',          emoji:'🍊', cat:'owoce',    unit:'kg'},
+  {name:'Cytryna',             emoji:'🍋', cat:'owoce',    unit:'szt'},
+  {name:'Limonka',             emoji:'🍋', cat:'owoce',    unit:'szt'},
+  {name:'Gruszki',             emoji:'🍐', cat:'owoce',    unit:'kg'},
+  {name:'Truskawki',           emoji:'🍓', cat:'owoce',    unit:'opak'},
+  {name:'Winogrona białe',     emoji:'🍇', cat:'owoce',    unit:'kg'},
+  {name:'Winogrona czarne',    emoji:'🍇', cat:'owoce',    unit:'kg'},
+  {name:'Arbuz',               emoji:'🍉', cat:'owoce',    unit:'szt'},
+  {name:'Melon',               emoji:'🍈', cat:'owoce',    unit:'szt'},
+  {name:'Mango',               emoji:'🥭', cat:'owoce',    unit:'szt'},
+  {name:'Kiwi',                emoji:'🥝', cat:'owoce',    unit:'szt'},
+  {name:'Maliny',              emoji:'🍓', cat:'owoce',    unit:'opak'},
+  {name:'Borówki',             emoji:'🫐', cat:'owoce',    unit:'opak'},
+  {name:'Jagody',              emoji:'🫐', cat:'owoce',    unit:'opak'},
+  {name:'Wiśnie',              emoji:'🍒', cat:'owoce',    unit:'kg'},
+  {name:'Czereśnie',           emoji:'🍒', cat:'owoce',    unit:'kg'},
+  {name:'Brzoskwinia',         emoji:'🍑', cat:'owoce',    unit:'szt'},
+  {name:'Śliwki',              emoji:'🍑', cat:'owoce',    unit:'kg'},
+  {name:'Morele',              emoji:'🍑', cat:'owoce',    unit:'kg'},
+  {name:'Granat',              emoji:'🍎', cat:'owoce',    unit:'szt'},
+  {name:'Ananas',              emoji:'🍍', cat:'owoce',    unit:'szt'},
+  {name:'Papaja',              emoji:'🥭', cat:'owoce',    unit:'szt'},
+  {name:'Grapefruit',          emoji:'🍊', cat:'owoce',    unit:'szt'},
+  {name:'Figi',                emoji:'🍑', cat:'owoce',    unit:'opak'},
+  {name:'Daktyle',             emoji:'🍬', cat:'owoce',    unit:'opak'},
+
+  // ════════════ NABIAŁ ════════════
+  // Mleko
+  {name:'Mleko 3,2%',          emoji:'🥛', cat:'nabiał',   unit:'l'},
+  {name:'Mleko 2%',            emoji:'🥛', cat:'nabiał',   unit:'l'},
+  {name:'Mleko 0,5%',          emoji:'🥛', cat:'nabiał',   unit:'l'},
+  {name:'Mleko bez laktozy',   emoji:'🥛', cat:'nabiał',   unit:'l'},
+  {name:'Mleko UHT',           emoji:'🥛', cat:'nabiał',   unit:'l'},
+  // Roślinne
+  {name:'Mleko owsiane',       emoji:'🌾', cat:'nabiał',   unit:'l'},
+  {name:'Mleko sojowe',        emoji:'🫘', cat:'nabiał',   unit:'l'},
+  {name:'Mleko migdałowe',     emoji:'🌰', cat:'nabiał',   unit:'l'},
+  {name:'Mleko kokosowe',      emoji:'🥥', cat:'nabiał',   unit:'puszka'},
+  // Masło / Tłuszcze
+  {name:'Masło 82%',           emoji:'🧈', cat:'nabiał',   unit:'opak'},
+  {name:'Masło klarowane',     emoji:'🧈', cat:'nabiał',   unit:'słoik'},
+  {name:'Margaryna',           emoji:'🧈', cat:'nabiał',   unit:'opak'},
+  // Jajka
+  {name:'Jajka L (10 szt)',    emoji:'🥚', cat:'nabiał',   unit:'opak'},
+  {name:'Jajka M (10 szt)',    emoji:'🥚', cat:'nabiał',   unit:'opak'},
+  {name:'Jajka L (6 szt)',     emoji:'🥚', cat:'nabiał',   unit:'opak'},
+  // Sery
+  {name:'Ser żółty gouda',     emoji:'🧀', cat:'nabiał',   unit:'opak'},
+  {name:'Ser żółty edamer',    emoji:'🧀', cat:'nabiał',   unit:'opak'},
+  {name:'Ser żółty cheddar',   emoji:'🧀', cat:'nabiał',   unit:'opak'},
+  {name:'Ser w plastrach',     emoji:'🧀', cat:'nabiał',   unit:'opak'},
+  {name:'Ser mozzarella',      emoji:'🧀', cat:'nabiał',   unit:'opak'},
+  {name:'Ser feta',            emoji:'🧀', cat:'nabiał',   unit:'opak'},
+  {name:'Ser parmezan',        emoji:'🧀', cat:'nabiał',   unit:'opak'},
+  {name:'Ser mascarpone',      emoji:'🧀', cat:'nabiał',   unit:'opak'},
+  {name:'Ser topiony w trójkątach',emoji:'🧀', cat:'nabiał', unit:'opak'},
+  {name:'Ser brie',            emoji:'🧀', cat:'nabiał',   unit:'szt'},
+  {name:'Ser camembert',       emoji:'🧀', cat:'nabiał',   unit:'szt'},
+  {name:'Ser ricotta',         emoji:'🧀', cat:'nabiał',   unit:'opak'},
+  // Twarogi
+  {name:'Twaróg półtłusty',    emoji:'🧀', cat:'nabiał',   unit:'opak'},
+  {name:'Twaróg chudy',        emoji:'🧀', cat:'nabiał',   unit:'opak'},
+  {name:'Twaróg tłusty',       emoji:'🧀', cat:'nabiał',   unit:'opak'},
+  {name:'Serek wiejski',       emoji:'🧀', cat:'nabiał',   unit:'opak'},
+  {name:'Serek homogenizowany',emoji:'🧀', cat:'nabiał',   unit:'szt'},
+  // Jogurty
+  {name:'Jogurt naturalny',    emoji:'🫙', cat:'nabiał',   unit:'opak'},
+  {name:'Jogurt grecki',       emoji:'🫙', cat:'nabiał',   unit:'opak'},
+  {name:'Jogurt owocowy',      emoji:'🫙', cat:'nabiał',   unit:'szt'},
+  {name:'Jogurt pitny',        emoji:'🥛', cat:'nabiał',   unit:'szt'},
+  // Śmietany
+  {name:'Śmietana 12%',        emoji:'🥣', cat:'nabiał',   unit:'opak'},
+  {name:'Śmietana 18%',        emoji:'🥣', cat:'nabiał',   unit:'opak'},
+  {name:'Śmietana 30%',        emoji:'🥣', cat:'nabiał',   unit:'opak'},
+  {name:'Śmietanka UHT 30%',   emoji:'🥛', cat:'nabiał',   unit:'opak'},
+  {name:'Śmietanka do kawy',   emoji:'🥛', cat:'nabiał',   unit:'opak'},
+  // Inne nabiał
+  {name:'Maślanka',            emoji:'🥛', cat:'nabiał',   unit:'l'},
+  {name:'Kefir',               emoji:'🥛', cat:'nabiał',   unit:'opak'},
+  {name:'Skyr',                emoji:'🫙', cat:'nabiał',   unit:'opak'},
+
+  // ════════════ PIECZYWO ════════════
+  // Chleby
+  {name:'Chleb żytni',         emoji:'🍞', cat:'pieczywo', unit:'szt'},
+  {name:'Chleb razowy',        emoji:'🍞', cat:'pieczywo', unit:'szt'},
+  {name:'Chleb pszenno-żytni', emoji:'🍞', cat:'pieczywo', unit:'szt'},
+  {name:'Chleb graham',        emoji:'🍞', cat:'pieczywo', unit:'szt'},
+  {name:'Chleb tostowy',       emoji:'🍞', cat:'pieczywo', unit:'opak'},
+  {name:'Chleb tostowy pełnoziarnisty',emoji:'🍞', cat:'pieczywo', unit:'opak'},
+  {name:'Pumpernikiel',        emoji:'🍞', cat:'pieczywo', unit:'opak'},
+  // Bułki
+  {name:'Bułki pszenne',       emoji:'🥖', cat:'pieczywo', unit:'szt'},
+  {name:'Bułki grahamki',      emoji:'🥖', cat:'pieczywo', unit:'szt'},
+  {name:'Bułki pełnoziarniste',emoji:'🥖', cat:'pieczywo', unit:'szt'},
+  {name:'Bagietka',            emoji:'🥖', cat:'pieczywo', unit:'szt'},
+  {name:'Croissant',           emoji:'🥐', cat:'pieczywo', unit:'szt'},
+  {name:'Chałka',              emoji:'🍞', cat:'pieczywo', unit:'szt'},
+  {name:'Bułka tarta',         emoji:'🍞', cat:'pieczywo', unit:'opak'},
+  // Produkty zbożowe
+  {name:'Tortilla pszenna',    emoji:'🫓', cat:'pieczywo', unit:'opak'},
+  {name:'Tortilla pełnoziarnista',emoji:'🫓', cat:'pieczywo', unit:'opak'},
+  {name:'Wrapy',               emoji:'🫓', cat:'pieczywo', unit:'opak'},
+  {name:'Pita',                emoji:'🫓', cat:'pieczywo', unit:'opak'},
+  {name:'Naan',                emoji:'🫓', cat:'pieczywo', unit:'opak'},
+  {name:'Mąka pszenna typ 500',emoji:'🌾', cat:'pieczywo', unit:'kg'},
+  {name:'Mąka pszenna typ 650',emoji:'🌾', cat:'pieczywo', unit:'kg'},
+  {name:'Mąka razowa',         emoji:'🌾', cat:'pieczywo', unit:'kg'},
+  {name:'Mąka żytnia',         emoji:'🌾', cat:'pieczywo', unit:'kg'},
+  {name:'Mąka ziemniaczana',   emoji:'🌾', cat:'pieczywo', unit:'opak'},
+
+  // ════════════ MIĘSO ════════════
+  // Drób
+  {name:'Kurczak filet',       emoji:'🍗', cat:'mięso',    unit:'kg'},
+  {name:'Kurczak cały',        emoji:'🍗', cat:'mięso',    unit:'szt'},
+  {name:'Kurczak udka',        emoji:'🍗', cat:'mięso',    unit:'kg'},
+  {name:'Kurczak skrzydełka',  emoji:'🍗', cat:'mięso',    unit:'kg'},
+  {name:'Kurczak podudzia',    emoji:'🍗', cat:'mięso',    unit:'kg'},
+  {name:'Indyk filet',         emoji:'🦃', cat:'mięso',    unit:'kg'},
+  {name:'Indyk mielony',       emoji:'🦃', cat:'mięso',    unit:'opak'},
+  // Wieprzowina
+  {name:'Schab',               emoji:'🥩', cat:'mięso',    unit:'kg'},
+  {name:'Polędwiczki wieprzowe',emoji:'🥩', cat:'mięso',   unit:'kg'},
+  {name:'Żeberka',             emoji:'🍖', cat:'mięso',    unit:'kg'},
+  {name:'Boczek surowy',       emoji:'🥓', cat:'mięso',    unit:'opak'},
+  {name:'Karkówka',            emoji:'🥩', cat:'mięso',    unit:'kg'},
+  {name:'Łopatka wieprzowa',   emoji:'🥩', cat:'mięso',    unit:'kg'},
+  // Wołowina
+  {name:'Wołowina mielona',    emoji:'🥩', cat:'mięso',    unit:'kg'},
+  {name:'Stek wołowy',         emoji:'🥩', cat:'mięso',    unit:'szt'},
+  {name:'Wołowina gulaszowa',  emoji:'🥩', cat:'mięso',    unit:'kg'},
+  // Mielone / mieszane
+  {name:'Mięso mielone wieprzowe',emoji:'🥩', cat:'mięso', unit:'opak'},
+  {name:'Mięso mielone mieszane',emoji:'🥩', cat:'mięso',  unit:'opak'},
+  // Wędliny
+  {name:'Szynka gotowana',     emoji:'🥓', cat:'mięso',    unit:'opak'},
+  {name:'Szynka parmeńska',    emoji:'🥓', cat:'mięso',    unit:'opak'},
+  {name:'Szynka konserwowa',   emoji:'🥓', cat:'mięso',    unit:'opak'},
+  {name:'Boczek wędzony',      emoji:'🥓', cat:'mięso',    unit:'opak'},
+  {name:'Kabanosy',            emoji:'🌭', cat:'mięso',    unit:'opak'},
+  {name:'Parówki wieprzowe',   emoji:'🌭', cat:'mięso',    unit:'opak'},
+  {name:'Parówki drobiowe',    emoji:'🌭', cat:'mięso',    unit:'opak'},
+  {name:'Kiełbasa śląska',     emoji:'🌭', cat:'mięso',    unit:'szt'},
+  {name:'Kiełbasa toruńska',   emoji:'🌭', cat:'mięso',    unit:'szt'},
+  {name:'Salami',              emoji:'🥓', cat:'mięso',    unit:'opak'},
+  {name:'Pepperoni',           emoji:'🥓', cat:'mięso',    unit:'opak'},
+  {name:'Pasztet',             emoji:'🫙', cat:'mięso',    unit:'szt'},
+  {name:'Mortadela',           emoji:'🥓', cat:'mięso',    unit:'opak'},
+  // Wołowina premium / tatar
+  {name:'Tatar wołowy',        emoji:'🥩', cat:'mięso',    unit:'opak'},
+  {name:'Polędwica wołowa',    emoji:'🥩', cat:'mięso',    unit:'kg'},
+  {name:'Rostbef',             emoji:'🥩', cat:'mięso',    unit:'kg'},
+  // Grillowe
+  {name:'Karkówka na grill',   emoji:'🔥', cat:'mięso',    unit:'kg'},
+  {name:'Skrzydełka na grill', emoji:'🔥', cat:'mięso',    unit:'kg'},
+  {name:'Kiełbasa grillowa',   emoji:'🌭', cat:'mięso',    unit:'kg'},
+  {name:'Żeberka na grill',    emoji:'🔥', cat:'mięso',    unit:'kg'},
+  {name:'Burger wołowy gotowy',emoji:'🍔', cat:'mięso',    unit:'opak'},
+  {name:'Hamburgery wieprzowe',emoji:'🍔', cat:'mięso',    unit:'opak'},
+  {name:'Szaszłyki gotowe',    emoji:'🍢', cat:'mięso',    unit:'opak'},
+
+  // ════════════ RYBY ════════════
+  {name:'Łosoś filet',         emoji:'🐟', cat:'ryby',     unit:'kg'},
+  {name:'Łosoś wędzony',       emoji:'🐟', cat:'ryby',     unit:'opak'},
+  {name:'Tuńczyk w sosie własnym',emoji:'🥫', cat:'ryby',  unit:'szt'},
+  {name:'Tuńczyk w oleju',     emoji:'🥫', cat:'ryby',     unit:'szt'},
+  {name:'Sardynki w pomidorach',emoji:'🥫', cat:'ryby',    unit:'szt'},
+  {name:'Makrela wędzona',     emoji:'🐡', cat:'ryby',     unit:'szt'},
+  {name:'Makrela w oleju',     emoji:'🥫', cat:'ryby',     unit:'szt'},
+  {name:'Śledź solony',        emoji:'🐟', cat:'ryby',     unit:'opak'},
+  {name:'Śledź w zalewie',     emoji:'🐟', cat:'ryby',     unit:'słoik'},
+  {name:'Krewetki',            emoji:'🦐', cat:'ryby',     unit:'opak'},
+  {name:'Dorsz filet',         emoji:'🐡', cat:'ryby',     unit:'kg'},
+  {name:'Pstrąg',              emoji:'🐟', cat:'ryby',     unit:'szt'},
+  {name:'Karp',                emoji:'🐟', cat:'ryby',     unit:'kg'},
+  {name:'Halibut',             emoji:'🐡', cat:'ryby',     unit:'kg'},
+  {name:'Flądra',              emoji:'🐡', cat:'ryby',     unit:'kg'},
+  {name:'Kalmary',             emoji:'🦑', cat:'ryby',     unit:'opak'},
+
+  // ════════════ NAPOJE ════════════
+  // Woda
+  {name:'Woda niegazowana 1,5l',emoji:'💧', cat:'napoje',  unit:'szt'},
+  {name:'Woda gazowana 1,5l',   emoji:'🫧', cat:'napoje',  unit:'szt'},
+  {name:'Woda niegazowana 6-pak',emoji:'💧', cat:'napoje', unit:'zgrzewka'},
+  {name:'Woda gazowana 6-pak',  emoji:'🫧', cat:'napoje',  unit:'zgrzewka'},
+  {name:'Woda smakowana',       emoji:'💧', cat:'napoje',  unit:'szt'},
+  // Soki / Nektary
+  {name:'Sok pomarańczowy 100%',emoji:'🍊', cat:'napoje',  unit:'l'},
+  {name:'Sok jabłkowy 100%',    emoji:'🍎', cat:'napoje',  unit:'l'},
+  {name:'Sok grejpfrutowy',     emoji:'🍊', cat:'napoje',  unit:'l'},
+  {name:'Sok pomidorowy',       emoji:'🍅', cat:'napoje',  unit:'l'},
+  {name:'Nektar multiwitamina', emoji:'🧃', cat:'napoje',  unit:'l'},
+  // Kawa
+  {name:'Kawa mielona',         emoji:'☕', cat:'napoje',  unit:'opak'},
+  {name:'Kawa ziarnista',       emoji:'☕', cat:'napoje',  unit:'opak'},
+  {name:'Kawa rozpuszczalna',   emoji:'☕', cat:'napoje',  unit:'opak'},
+  {name:'Kawa kapsułki Nespresso',emoji:'☕', cat:'napoje', unit:'opak'},
+  {name:'Kawa kapsułki Dolce Gusto',emoji:'☕', cat:'napoje', unit:'opak'},
+  // Herbata
+  {name:'Herbata czarna exp.',  emoji:'🍵', cat:'napoje',  unit:'opak'},
+  {name:'Herbata zielona',      emoji:'🍵', cat:'napoje',  unit:'opak'},
+  {name:'Herbata owocowa',      emoji:'🍵', cat:'napoje',  unit:'opak'},
+  {name:'Herbata rumiankowa',   emoji:'🍵', cat:'napoje',  unit:'opak'},
+  // Napoje słodzone
+  {name:'Cola 1,5l',            emoji:'🥤', cat:'napoje',  unit:'szt'},
+  {name:'Cola 6-pak puszek',    emoji:'🥤', cat:'napoje',  unit:'zgrzewka'},
+  {name:'Sprite 1,5l',          emoji:'🥤', cat:'napoje',  unit:'szt'},
+  {name:'Fanta 1,5l',           emoji:'🥤', cat:'napoje',  unit:'szt'},
+  {name:'Napój energetyczny',   emoji:'⚡', cat:'napoje',  unit:'szt'},
+  {name:'Napój izotoniczny',    emoji:'💪', cat:'napoje',  unit:'szt'},
+  {name:'Lemoniada',            emoji:'🍋', cat:'napoje',  unit:'szt'},
+  // Alkohol
+  {name:'Piwo jasne',           emoji:'🍺', cat:'napoje',  unit:'szt'},
+  {name:'Piwo bezalkoholowe',   emoji:'🍺', cat:'napoje',  unit:'szt'},
+  {name:'Piwo ciemne',          emoji:'🍺', cat:'napoje',  unit:'szt'},
+  {name:'Piwo rzemieślnicze',   emoji:'🍺', cat:'napoje',  unit:'szt'},
+  {name:'Wino czerwone',        emoji:'🍷', cat:'napoje',  unit:'szt'},
+  {name:'Wino białe',           emoji:'🥂', cat:'napoje',  unit:'szt'},
+  {name:'Wino różowe',          emoji:'🍷', cat:'napoje',  unit:'szt'},
+  {name:'Szampan / Prosecco',   emoji:'🥂', cat:'napoje',  unit:'szt'},
+  // Mocne
+  {name:'Wódka',                emoji:'🥃', cat:'napoje',  unit:'szt'},
+  {name:'Whisky',               emoji:'🥃', cat:'napoje',  unit:'szt'},
+  {name:'Whiskey bourbon',      emoji:'🥃', cat:'napoje',  unit:'szt'},
+  {name:'Brandy / Koniak',      emoji:'🥃', cat:'napoje',  unit:'szt'},
+  {name:'Gin',                  emoji:'🍸', cat:'napoje',  unit:'szt'},
+  {name:'Rum biały',            emoji:'🥃', cat:'napoje',  unit:'szt'},
+  {name:'Rum ciemny',           emoji:'🥃', cat:'napoje',  unit:'szt'},
+  {name:'Tequila',              emoji:'🥃', cat:'napoje',  unit:'szt'},
+  {name:'Likier',               emoji:'🥂', cat:'napoje',  unit:'szt'},
+  {name:'Nalewka domowa',       emoji:'🫙', cat:'napoje',  unit:'szt'},
+  // Miksery
+  {name:'Tonic',                emoji:'🫧', cat:'napoje',  unit:'szt'},
+  {name:'Tonic Fever-Tree',     emoji:'🫧', cat:'napoje',  unit:'szt'},
+  {name:'Ginger ale',           emoji:'🫧', cat:'napoje',  unit:'szt'},
+  {name:'Ginger beer',          emoji:'🫧', cat:'napoje',  unit:'szt'},
+  {name:'Sok z limonki',        emoji:'🍋', cat:'napoje',  unit:'szt'},
+  {name:'Woda z bąbelkami Perrier',emoji:'🫧', cat:'napoje', unit:'szt'},
+  // Syropy
+  {name:'Syrop Monin wanilia',  emoji:'🧴', cat:'napoje',  unit:'szt'},
+  {name:'Syrop Monin karmel',   emoji:'🧴', cat:'napoje',  unit:'szt'},
+  {name:'Syrop Monin truskawka',emoji:'🧴', cat:'napoje',  unit:'szt'},
+  {name:'Syrop Monin orzech',   emoji:'🧴', cat:'napoje',  unit:'szt'},
+  {name:'Syrop Monin mięta',    emoji:'🧴', cat:'napoje',  unit:'szt'},
+  {name:'Syrop Monin lavenda',  emoji:'🧴', cat:'napoje',  unit:'szt'},
+  {name:'Syrop cukrowy',        emoji:'🍬', cat:'napoje',  unit:'szt'},
+  {name:'Angostura bitters',    emoji:'🫙', cat:'napoje',  unit:'szt'},
+
+  // ════════════ SUCHE / SPIŻARNIA ════════════
+  // Makarony
+  {name:'Makaron spaghetti',    emoji:'🍝', cat:'suche',   unit:'opak'},
+  {name:'Makaron penne',        emoji:'🍝', cat:'suche',   unit:'opak'},
+  {name:'Makaron świderki',     emoji:'🍝', cat:'suche',   unit:'opak'},
+  {name:'Makaron tagliatelle',  emoji:'🍝', cat:'suche',   unit:'opak'},
+  {name:'Makaron lasagne',      emoji:'🍝', cat:'suche',   unit:'opak'},
+  {name:'Makaron nitki',        emoji:'🍝', cat:'suche',   unit:'opak'},
+  {name:'Makaron ryżowy',       emoji:'🍜', cat:'suche',   unit:'opak'},
+  // Ryże
+  {name:'Ryż biały',            emoji:'🍚', cat:'suche',   unit:'opak'},
+  {name:'Ryż brązowy',          emoji:'🍚', cat:'suche',   unit:'opak'},
+  {name:'Ryż jaśminowy',        emoji:'🍚', cat:'suche',   unit:'opak'},
+  {name:'Ryż basmati',          emoji:'🍚', cat:'suche',   unit:'opak'},
+  // Kasze
+  {name:'Kasza gryczana',       emoji:'🌾', cat:'suche',   unit:'opak'},
+  {name:'Kasza manna',          emoji:'🌾', cat:'suche',   unit:'opak'},
+  {name:'Kasza bulgur',         emoji:'🌾', cat:'suche',   unit:'opak'},
+  {name:'Kasza jaglana',        emoji:'🌾', cat:'suche',   unit:'opak'},
+  {name:'Kasza jęczmienna',     emoji:'🌾', cat:'suche',   unit:'opak'},
+  {name:'Quinoa',               emoji:'🌾', cat:'suche',   unit:'opak'},
+  // Śniadaniowe
+  {name:'Płatki owsiane',       emoji:'🥣', cat:'suche',   unit:'opak'},
+  {name:'Musli',                emoji:'🥣', cat:'suche',   unit:'opak'},
+  {name:'Granola',              emoji:'🥣', cat:'suche',   unit:'opak'},
+  {name:'Płatki kukurydziane',  emoji:'🥣', cat:'suche',   unit:'opak'},
+  {name:'Otręby',               emoji:'🌾', cat:'suche',   unit:'opak'},
+  // Tłuszcze
+  {name:'Olej słonecznikowy',   emoji:'🫙', cat:'suche',   unit:'l'},
+  {name:'Oliwa z oliwek extra virgin',emoji:'🫒', cat:'suche', unit:'szt'},
+  {name:'Olej rzepakowy',       emoji:'🫙', cat:'suche',   unit:'l'},
+  {name:'Olej kokosowy',        emoji:'🥥', cat:'suche',   unit:'słoik'},
+  // Cukry / Słodkie
+  {name:'Cukier biały',         emoji:'🍬', cat:'suche',   unit:'kg'},
+  {name:'Cukier brązowy',       emoji:'🟤', cat:'suche',   unit:'opak'},
+  {name:'Cukier puder',         emoji:'🍬', cat:'suche',   unit:'opak'},
+  {name:'Słodzik',              emoji:'🍬', cat:'suche',   unit:'opak'},
+  // Przetwory
+  {name:'Koncentrat pomidorowy',emoji:'🍅', cat:'suche',   unit:'opak'},
+  {name:'Passata pomidorowa',   emoji:'🍅', cat:'suche',   unit:'szt'},
+  {name:'Pomidory z puszki',    emoji:'🥫', cat:'suche',   unit:'szt'},
+  {name:'Fasola z puszki',      emoji:'🫘', cat:'suche',   unit:'szt'},
+  {name:'Ciecierzyca z puszki', emoji:'🫘', cat:'suche',   unit:'szt'},
+  {name:'Kukurydza z puszki',   emoji:'🌽', cat:'suche',   unit:'szt'},
+  {name:'Groszek z puszki',     emoji:'🟢', cat:'suche',   unit:'szt'},
+  {name:'Bulion drobiowy',      emoji:'🍜', cat:'suche',   unit:'opak'},
+  {name:'Kostki rosołowe',      emoji:'🫙', cat:'suche',   unit:'opak'},
+  // Sosy i dodatki
+  {name:'Ketchup',              emoji:'🍅', cat:'suche',   unit:'szt'},
+  {name:'Majonez',              emoji:'🫙', cat:'suche',   unit:'szt'},
+  {name:'Musztarda żółta',      emoji:'💛', cat:'suche',   unit:'szt'},
+  {name:'Musztarda dijon',      emoji:'💛', cat:'suche',   unit:'szt'},
+  {name:'Sos sojowy',           emoji:'🫙', cat:'suche',   unit:'szt'},
+  {name:'Sos worcestershire',   emoji:'🫙', cat:'suche',   unit:'szt'},
+  {name:'Sos tabasco',          emoji:'🌶️', cat:'suche',   unit:'szt'},
+  {name:'Sos czosnkowy',        emoji:'🫙', cat:'suche',   unit:'szt'},
+  {name:'Sos tzatziki',         emoji:'🫙', cat:'suche',   unit:'szt'},
+  {name:'Ocet jabłkowy',        emoji:'🫙', cat:'suche',   unit:'szt'},
+  {name:'Ocet balsamiczny',     emoji:'🫙', cat:'suche',   unit:'szt'},
+  {name:'Ocet spirytusowy',     emoji:'🫙', cat:'suche',   unit:'szt'},
+  // Zboża/bakalie
+  {name:'Soczewica czerwona',   emoji:'🫘', cat:'suche',   unit:'opak'},
+  {name:'Groch',                emoji:'🟢', cat:'suche',   unit:'opak'},
+  {name:'Orzechy włoskie',      emoji:'🌰', cat:'suche',   unit:'opak'},
+  {name:'Migdały',              emoji:'🌰', cat:'suche',   unit:'opak'},
+  {name:'Orzeszki ziemne',      emoji:'🥜', cat:'suche',   unit:'opak'},
+  {name:'Orzechy nerkowca',     emoji:'🌰', cat:'suche',   unit:'opak'},
+  {name:'Rodzynki',             emoji:'🍇', cat:'suche',   unit:'opak'},
+  {name:'Żurawina suszona',     emoji:'🍒', cat:'suche',   unit:'opak'},
+  // Drożdże / pieczenie
+  {name:'Drożdże instant',      emoji:'🌾', cat:'suche',   unit:'opak'},
+  {name:'Proszek do pieczenia', emoji:'🌾', cat:'suche',   unit:'opak'},
+  {name:'Soda oczyszczona',     emoji:'🌾', cat:'suche',   unit:'opak'},
+  {name:'Żelatyna',             emoji:'🌾', cat:'suche',   unit:'opak'},
+  {name:'Wanilia',              emoji:'🌿', cat:'suche',   unit:'opak'},
+
+  // ════════════ PRZYPRAWY ════════════
+  {name:'Sól kamienna',         emoji:'🧂', cat:'przyprawy', unit:'opak'},
+  {name:'Sól morska',           emoji:'🧂', cat:'przyprawy', unit:'opak'},
+  {name:'Pieprz czarny mielony',emoji:'⚫', cat:'przyprawy', unit:'opak'},
+  {name:'Pieprz ziarnisty',     emoji:'⚫', cat:'przyprawy', unit:'opak'},
+  {name:'Papryka słodka',       emoji:'🌶️', cat:'przyprawy', unit:'opak'},
+  {name:'Papryka ostra',        emoji:'🌶️', cat:'przyprawy', unit:'opak'},
+  {name:'Papryka wędzona',      emoji:'🌶️', cat:'przyprawy', unit:'opak'},
+  {name:'Czosnek granulowany',  emoji:'🧄', cat:'przyprawy', unit:'opak'},
+  {name:'Czosnek suszony',      emoji:'🧄', cat:'przyprawy', unit:'opak'},
+  {name:'Cebula granulowana',   emoji:'🧅', cat:'przyprawy', unit:'opak'},
+  {name:'Kurkuma',              emoji:'🟡', cat:'przyprawy', unit:'opak'},
+  {name:'Kumin / kmin',         emoji:'🌿', cat:'przyprawy', unit:'opak'},
+  {name:'Kolendra',             emoji:'🌿', cat:'przyprawy', unit:'opak'},
+  {name:'Oregano',              emoji:'🌿', cat:'przyprawy', unit:'opak'},
+  {name:'Bazylia suszona',      emoji:'🌿', cat:'przyprawy', unit:'opak'},
+  {name:'Tymianek',             emoji:'🌿', cat:'przyprawy', unit:'opak'},
+  {name:'Rozmaryn',             emoji:'🌿', cat:'przyprawy', unit:'opak'},
+  {name:'Liść laurowy',         emoji:'🍃', cat:'przyprawy', unit:'opak'},
+  {name:'Ziele angielskie',     emoji:'🍃', cat:'przyprawy', unit:'opak'},
+  {name:'Imbir mielony',        emoji:'🌿', cat:'przyprawy', unit:'opak'},
+  {name:'Cynamon',              emoji:'🌿', cat:'przyprawy', unit:'opak'},
+  {name:'Curry',                emoji:'🌶️', cat:'przyprawy', unit:'opak'},
+  {name:'Vegeta',               emoji:'🌿', cat:'przyprawy', unit:'opak'},
+  {name:'Przyprawa do kurczaka',emoji:'🍗', cat:'przyprawy', unit:'opak'},
+  {name:'Przyprawa do pizzy',   emoji:'🍕', cat:'przyprawy', unit:'opak'},
+  {name:'Przyprawa do grilla',  emoji:'🔥', cat:'przyprawy', unit:'opak'},
+  {name:'Przyprawa do ryb',     emoji:'🐟', cat:'przyprawy', unit:'opak'},
+  {name:'Majeranek',            emoji:'🌿', cat:'przyprawy', unit:'opak'},
+  {name:'Gałka muszkatołowa',   emoji:'🌰', cat:'przyprawy', unit:'opak'},
+  {name:'Chili w płatkach',     emoji:'🌶️', cat:'przyprawy', unit:'opak'},
+  {name:'Lubczyk',              emoji:'🌿', cat:'przyprawy', unit:'opak'},
+  {name:'Vegeta klasyczna',     emoji:'🌿', cat:'przyprawy', unit:'opak'},
+  {name:'Zioła prowansalskie',  emoji:'🌿', cat:'przyprawy', unit:'opak'},
+
+  // ════════════ SŁODYCZE / PRZEKĄSKI ════════════
+  {name:'Czekolada mleczna',    emoji:'🍫', cat:'słodycze', unit:'szt'},
+  {name:'Czekolada gorzka',     emoji:'🍫', cat:'słodycze', unit:'szt'},
+  {name:'Czekolada biała',      emoji:'🍫', cat:'słodycze', unit:'szt'},
+  {name:'Nutella',              emoji:'🍫', cat:'słodycze', unit:'słoik'},
+  {name:'Masło orzechowe',      emoji:'🥜', cat:'słodycze', unit:'słoik'},
+  {name:'Miód',                 emoji:'🍯', cat:'słodycze', unit:'słoik'},
+  {name:'Dżem truskawkowy',     emoji:'🍓', cat:'słodycze', unit:'słoik'},
+  {name:'Dżem morelowy',        emoji:'🍑', cat:'słodycze', unit:'słoik'},
+  {name:'Dżem malinowy',        emoji:'🍓', cat:'słodycze', unit:'słoik'},
+  {name:'Kakao',                emoji:'🍫', cat:'słodycze', unit:'opak'},
+  {name:'Lody śmietankowe',     emoji:'🍦', cat:'słodycze', unit:'opak'},
+  {name:'Wafelki',              emoji:'🧇', cat:'słodycze', unit:'opak'},
+  {name:'Ciastka herbatniki',   emoji:'🍪', cat:'słodycze', unit:'opak'},
+  {name:'Baton energetyczny',   emoji:'🍫', cat:'słodycze', unit:'szt'},
+  {name:'Żelki',                emoji:'🍬', cat:'słodycze', unit:'opak'},
+  {name:'Karmelki',             emoji:'🍬', cat:'słodycze', unit:'opak'},
+  {name:'Chrupki kukurydziane', emoji:'🌽', cat:'słodycze', unit:'opak'},
+  {name:'Chipsy ziemniaczane',  emoji:'🥔', cat:'słodycze', unit:'opak'},
+  {name:'Chipsy paprykowe',     emoji:'🫑', cat:'słodycze', unit:'opak'},
+  {name:'Popcorn',              emoji:'🍿', cat:'słodycze', unit:'opak'},
+  {name:'Orzeszki solone',      emoji:'🥜', cat:'słodycze', unit:'opak'},
+  {name:'Paluszki słone',       emoji:'🥨', cat:'słodycze', unit:'opak'},
+  {name:'Krakersy',             emoji:'🍘', cat:'słodycze', unit:'opak'},
+  {name:'Ryżowe wafle',         emoji:'🍘', cat:'słodycze', unit:'opak'},
+  {name:'Guma do żucia',        emoji:'🍬', cat:'słodycze', unit:'opak'},
+
+  // ════════════ GOTOWE / PÓŁPRODUKTY ════════════
+  {name:'Zupa w proszku',       emoji:'🍜', cat:'gotowe',  unit:'opak'},
+  {name:'Zupa instant',         emoji:'🍜', cat:'gotowe',  unit:'opak'},
+  {name:'Sos pomidorowy gotowy',emoji:'🍅', cat:'gotowe',  unit:'słoik'},
+  {name:'Sos boloński gotowy',  emoji:'🍝', cat:'gotowe',  unit:'słoik'},
+  {name:'Leczo w słoiku',       emoji:'🫙', cat:'gotowe',  unit:'słoik'},
+  {name:'Ryba w pomidorach',    emoji:'🥫', cat:'gotowe',  unit:'szt'},
+  {name:'Sałatka śledziowa',    emoji:'🫙', cat:'gotowe',  unit:'słoik'},
+  {name:'Hummus',               emoji:'🫙', cat:'gotowe',  unit:'opak'},
+  {name:'Guacamole',            emoji:'🥑', cat:'gotowe',  unit:'opak'},
+  {name:'Salsiccia gotowa',     emoji:'🌭', cat:'gotowe',  unit:'opak'},
+  {name:'Gotowe pierogi',       emoji:'🥟', cat:'gotowe',  unit:'opak'},
+  {name:'Makaron instant',      emoji:'🍜', cat:'gotowe',  unit:'opak'},
+  {name:'Ryż instant',          emoji:'🍚', cat:'gotowe',  unit:'opak'},
+  {name:'Zapiekanka gotowa',    emoji:'🥡', cat:'gotowe',  unit:'szt'},
+  {name:'Taco kit',             emoji:'🌮', cat:'gotowe',  unit:'opak'},
+
+  // ════════════ CHEMIA DOMOWA ════════════
+  // Higiena osobista
+  {name:'Szampon',              emoji:'🧴', cat:'chemia',  unit:'szt'},
+  {name:'Odżywka do włosów',    emoji:'🧴', cat:'chemia',  unit:'szt'},
+  {name:'Żel pod prysznic',     emoji:'🚿', cat:'chemia',  unit:'szt'},
+  {name:'Mydło w kostce',       emoji:'🧼', cat:'chemia',  unit:'szt'},
+  {name:'Mydło w płynie',       emoji:'🧼', cat:'chemia',  unit:'szt'},
+  {name:'Pasta do zębów',       emoji:'🪥', cat:'chemia',  unit:'szt'},
+  {name:'Szczoteczka do zębów', emoji:'🪥', cat:'chemia',  unit:'szt'},
+  {name:'Nić dentystyczna',     emoji:'🦷', cat:'chemia',  unit:'szt'},
+  {name:'Płyn do płukania jamy ustnej',emoji:'🦷', cat:'chemia', unit:'szt'},
+  {name:'Dezodorant roll-on',   emoji:'💨', cat:'chemia',  unit:'szt'},
+  {name:'Dezodorant spray',     emoji:'💨', cat:'chemia',  unit:'szt'},
+  {name:'Antyperspirant',       emoji:'💨', cat:'chemia',  unit:'szt'},
+  {name:'Maszynka do golenia',  emoji:'🪒', cat:'chemia',  unit:'szt'},
+  {name:'Pianka do golenia',    emoji:'💭', cat:'chemia',  unit:'szt'},
+  {name:'Krem do twarzy',       emoji:'🧴', cat:'chemia',  unit:'szt'},
+  {name:'Krem do rąk',          emoji:'🧴', cat:'chemia',  unit:'szt'},
+  {name:'Balsam do ciała',      emoji:'🧴', cat:'chemia',  unit:'szt'},
+  {name:'Krem z filtrem SPF',   emoji:'☀️', cat:'chemia',  unit:'szt'},
+  // Papierowe
+  {name:'Papier toaletowy 8 rolek',emoji:'🧻', cat:'chemia', unit:'opak'},
+  {name:'Papier toaletowy 16 rolek',emoji:'🧻', cat:'chemia', unit:'opak'},
+  {name:'Ręczniki papierowe',   emoji:'🧻', cat:'chemia',  unit:'opak'},
+  {name:'Chusteczki higieniczne',emoji:'🤧', cat:'chemia', unit:'opak'},
+  {name:'Chusteczki nawilżane', emoji:'🤧', cat:'chemia',  unit:'opak'},
+  {name:'Patyczki do uszu',     emoji:'👂', cat:'chemia',  unit:'opak'},
+  {name:'Podkładki kosmetyczne',emoji:'💆', cat:'chemia',  unit:'opak'},
+  // Pranie
+  {name:'Proszek do prania',    emoji:'🧺', cat:'chemia',  unit:'opak'},
+  {name:'Kapsułki do prania',   emoji:'🧺', cat:'chemia',  unit:'opak'},
+  {name:'Żel do prania',        emoji:'🧺', cat:'chemia',  unit:'szt'},
+  {name:'Płyn do płukania',     emoji:'🌸', cat:'chemia',  unit:'szt'},
+  {name:'Wywabiacz do plam',    emoji:'🧺', cat:'chemia',  unit:'szt'},
+  // Zmywarka / naczynia
+  {name:'Tabletki do zmywarki', emoji:'🫧', cat:'chemia',  unit:'opak'},
+  {name:'Sól do zmywarki',      emoji:'🧂', cat:'chemia',  unit:'opak'},
+  {name:'Nabłyszczacz do zmywarki',emoji:'✨', cat:'chemia', unit:'szt'},
+  {name:'Płyn do naczyń',       emoji:'🫧', cat:'chemia',  unit:'szt'},
+  {name:'Gąbki do naczyń',      emoji:'🧽', cat:'chemia',  unit:'opak'},
+  // Sprzątanie
+  {name:'Płyn do WC',           emoji:'🚽', cat:'chemia',  unit:'szt'},
+  {name:'Kostka do WC',         emoji:'🚽', cat:'chemia',  unit:'opak'},
+  {name:'Spray do szyb',        emoji:'🪟', cat:'chemia',  unit:'szt'},
+  {name:'Spray do mebli',       emoji:'🪑', cat:'chemia',  unit:'szt'},
+  {name:'Spray wielofunkcyjny', emoji:'🧹', cat:'chemia',  unit:'szt'},
+  {name:'Płyn do podłóg',       emoji:'🧹', cat:'chemia',  unit:'szt'},
+  {name:'Odkamieniacz',         emoji:'🧪', cat:'chemia',  unit:'szt'},
+  {name:'Worki na śmieci 60l',  emoji:'🗑️', cat:'chemia',  unit:'opak'},
+  {name:'Worki na śmieci 120l', emoji:'🗑️', cat:'chemia',  unit:'opak'},
+  {name:'Folia spożywcza',      emoji:'🫙', cat:'chemia',  unit:'opak'},
+  {name:'Folia aluminiowa',     emoji:'🔲', cat:'chemia',  unit:'opak'},
+  {name:'Woreczki do żywności', emoji:'🫙', cat:'chemia',  unit:'opak'},
+  {name:'Papier do pieczenia',  emoji:'📄', cat:'chemia',  unit:'opak'},
+  // Intymne / sanitarne
+  {name:'Podpaski',             emoji:'🌸', cat:'chemia',  unit:'opak'},
+  {name:'Tampony',              emoji:'🌸', cat:'chemia',  unit:'opak'},
+  {name:'Prezerwatywy',         emoji:'💊', cat:'chemia',  unit:'opak'},
+
+  // ════════════ MROŻONE ════════════
+  {name:'Pizza mrożona',        emoji:'🍕', cat:'mrożone', unit:'szt'},
+  {name:'Pierogi mrożone ruskie',emoji:'🥟', cat:'mrożone', unit:'opak'},
+  {name:'Pierogi mrożone z mięsem',emoji:'🥟', cat:'mrożone', unit:'opak'},
+  {name:'Warzywa mrożone mix',  emoji:'🥦', cat:'mrożone', unit:'opak'},
+  {name:'Szpinak mrożony',      emoji:'🥬', cat:'mrożone', unit:'opak'},
+  {name:'Groszek mrożony',      emoji:'🟢', cat:'mrożone', unit:'opak'},
+  {name:'Fasolka mrożona',      emoji:'🫘', cat:'mrożone', unit:'opak'},
+  {name:'Jagody mrożone',       emoji:'🫐', cat:'mrożone', unit:'opak'},
+  {name:'Truskawki mrożone',    emoji:'🍓', cat:'mrożone', unit:'opak'},
+  {name:'Maliny mrożone',       emoji:'🍓', cat:'mrożone', unit:'opak'},
+  {name:'Lody śmietankowe',     emoji:'🍨', cat:'mrożone', unit:'opak'},
+  {name:'Lody czekoladowe',     emoji:'🍦', cat:'mrożone', unit:'opak'},
+  {name:'Frytki mrożone',       emoji:'🍟', cat:'mrożone', unit:'opak'},
+  {name:'Paluszki rybne mrożone',emoji:'🐟', cat:'mrożone', unit:'opak'},
+  {name:'Nuggetsy',             emoji:'🍗', cat:'mrożone', unit:'opak'},
+  {name:'Gotowe danie mrożone', emoji:'🥡', cat:'mrożone', unit:'szt'},
+  {name:'Krokiety mrożone',     emoji:'🌯', cat:'mrożone', unit:'opak'},
+
+  // ════════════ DZIECKO ════════════
+  {name:'Pieluszki rozmiar 3',  emoji:'👶', cat:'dziecko', unit:'opak'},
+  {name:'Pieluszki rozmiar 4',  emoji:'👶', cat:'dziecko', unit:'opak'},
+  {name:'Pieluszki rozmiar 5',  emoji:'👶', cat:'dziecko', unit:'opak'},
+  {name:'Chusteczki dla niemowląt',emoji:'🤧', cat:'dziecko', unit:'opak'},
+  {name:'Mleko modyfikowane',   emoji:'🍼', cat:'dziecko', unit:'opak'},
+  {name:'Kaszka dla niemowląt', emoji:'🥣', cat:'dziecko', unit:'opak'},
+  {name:'Słoiczek obiadek',     emoji:'🫙', cat:'dziecko', unit:'szt'},
+  {name:'Słoiczek deser',       emoji:'🫙', cat:'dziecko', unit:'szt'},
+  {name:'Sok dla dzieci',       emoji:'🧃', cat:'dziecko', unit:'szt'},
+  {name:'Smoczek',              emoji:'🍼', cat:'dziecko', unit:'szt'},
+  {name:'Krem dla niemowląt',   emoji:'🧴', cat:'dziecko', unit:'szt'},
+
+  // ════════════ ZWIERZĘTA ════════════
+  {name:'Karma dla kota sucha', emoji:'🐱', cat:'zwierzęta', unit:'opak'},
+  {name:'Karma dla kota mokra', emoji:'🐱', cat:'zwierzęta', unit:'opak'},
+  {name:'Karma dla psa sucha',  emoji:'🐶', cat:'zwierzęta', unit:'opak'},
+  {name:'Karma dla psa mokra',  emoji:'🐶', cat:'zwierzęta', unit:'opak'},
+  {name:'Przysmaki dla kota',   emoji:'🐱', cat:'zwierzęta', unit:'opak'},
+  {name:'Przysmaki dla psa',    emoji:'🐶', cat:'zwierzęta', unit:'opak'},
+  {name:'Żwirek dla kota',      emoji:'🪨', cat:'zwierzęta', unit:'opak'},
+  {name:'Karma dla ptaków',     emoji:'🐦', cat:'zwierzęta', unit:'opak'},
+  {name:'Karma dla ryb',        emoji:'🐠', cat:'zwierzęta', unit:'opak'},
+  {name:'Szampon dla psa',      emoji:'🧴', cat:'zwierzęta', unit:'szt'},
+
+  // ════════════ IMPREZY / GRILL ════════════
+  // Jednorazowe naczynia
+  {name:'Talerzyki jednorazowe',     emoji:'🍽️', cat:'imprezy', unit:'opak'},
+  {name:'Talerzyki papierowe duże',  emoji:'🍽️', cat:'imprezy', unit:'opak'},
+  {name:'Kubeczki plastikowe',       emoji:'🥤', cat:'imprezy', unit:'opak'},
+  {name:'Kubeczki papierowe',        emoji:'🥤', cat:'imprezy', unit:'opak'},
+  {name:'Kubeczki na wino plastik',  emoji:'🥂', cat:'imprezy', unit:'opak'},
+  {name:'Sztućce jednorazowe zestaw',emoji:'🍴', cat:'imprezy', unit:'opak'},
+  {name:'Widelce jednorazowe',       emoji:'🍴', cat:'imprezy', unit:'opak'},
+  {name:'Noże jednorazowe',          emoji:'🍴', cat:'imprezy', unit:'opak'},
+  {name:'Łyżki jednorazowe',         emoji:'🥄', cat:'imprezy', unit:'opak'},
+  {name:'Tacki aluminiowe małe',     emoji:'🫙', cat:'imprezy', unit:'opak'},
+  {name:'Tacki aluminiowe duże',     emoji:'🫙', cat:'imprezy', unit:'opak'},
+  {name:'Serwetki papierowe',        emoji:'🤧', cat:'imprezy', unit:'opak'},
+  {name:'Obrus jednorazowy',         emoji:'🏴', cat:'imprezy', unit:'szt'},
+  {name:'Wykałaczki',                emoji:'🪥', cat:'imprezy', unit:'opak'},
+  {name:'Słomki do napojów',         emoji:'🥤', cat:'imprezy', unit:'opak'},
+  // Grillowe akcesoria
+  {name:'Zestaw na grilla starter',  emoji:'🔥', cat:'imprezy', unit:'szt'},
+  {name:'Węgiel drzewny',            emoji:'🪵', cat:'imprezy', unit:'opak'},
+  {name:'Brykiety do grilla',        emoji:'🪵', cat:'imprezy', unit:'opak'},
+  {name:'Podpałka do grilla',        emoji:'🔥', cat:'imprezy', unit:'opak'},
+  {name:'Szpikulce do szaszłyków',   emoji:'🍢', cat:'imprezy', unit:'opak'},
+  {name:'Rękojeść do grilla',        emoji:'🔥', cat:'imprezy', unit:'szt'},
+  {name:'Tacka grillowa aluminium',  emoji:'🔥', cat:'imprezy', unit:'opak'},
+  {name:'Siatka grillowa',           emoji:'🔥', cat:'imprezy', unit:'szt'},
+  {name:'Jednorazowy grill',         emoji:'🔥', cat:'imprezy', unit:'szt'},
+  {name:'Sos BBQ',                   emoji:'🫙', cat:'imprezy', unit:'szt'},
+  {name:'Marynata do grilla',        emoji:'🫙', cat:'imprezy', unit:'szt'},
+  // Dekoracje / inne imprezowe
+  {name:'Balony',                    emoji:'🎈', cat:'imprezy', unit:'opak'},
+  {name:'Świeczki urodzinowe',       emoji:'🕯️', cat:'imprezy', unit:'opak'},
+  {name:'Serwetki dekoracyjne',      emoji:'🌸', cat:'imprezy', unit:'opak'},
+  {name:'Papierowe torby prezentowe',emoji:'🎁', cat:'imprezy', unit:'szt'},
+  {name:'Kostki lodu',               emoji:'🧊', cat:'imprezy', unit:'opak'},
+  {name:'Lód workowany',             emoji:'🧊', cat:'imprezy', unit:'worek'},
+  {name:'Zapałki',                   emoji:'🔥', cat:'imprezy', unit:'opak'},
+  {name:'Świeczka zapachowa',        emoji:'🕯️', cat:'imprezy', unit:'szt'},
+  {name:'Spray na owady',            emoji:'🦟',  cat:'imprezy', unit:'szt'},
+];
+
+// TOP 10 — statyczne szybkie wybory
+const TOP10 = [
+  {name:'Mleko 3,2%',          emoji:'🥛', cat:'nabiał',  unit:'l'},
+  {name:'Chleb żytni',         emoji:'🍞', cat:'pieczywo', unit:'szt'},
+  {name:'Masło 82%',           emoji:'🧈', cat:'nabiał',  unit:'opak'},
+  {name:'Jajka L (10 szt)',    emoji:'🥚', cat:'nabiał',  unit:'opak'},
+  {name:'Woda niegazowana 1,5l',emoji:'💧', cat:'napoje', unit:'szt'},
+  {name:'Papier toaletowy 8 rolek',emoji:'🧻', cat:'chemia', unit:'opak'},
+  {name:'Ser żółty gouda',     emoji:'🧀', cat:'nabiał',  unit:'opak'},
+  {name:'Szynka gotowana',     emoji:'🥓', cat:'mięso',   unit:'opak'},
+  {name:'Banany',              emoji:'🍌', cat:'owoce',   unit:'kg'},
+  {name:'Pomidory',            emoji:'🍅', cat:'warzywa', unit:'kg'},
+];
+
+// ════════════════════════════════════════════════════════════════
+//  USER EMOJIS
+// ════════════════════════════════════════════════════════════════
+const USER_EMOJIS = ['👨','👩','🧑','👦','👧','🧒','👴','👵','🧓','🤴','👸','🧑‍🍳','🧑‍💼','👮','🕵️','💂','🧑‍🔬','🧑‍🎨','🤖','👾','🐶','🐱','🦊','🐸','🐼','🐻','🦁','🐯','🐨','🐰'];
+
+// ════════════════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════════════════
+let db = null;
+let messaging = null;
+let currentUser = null;
+let listId = null;
+let items = [];
+let receipts = [];
+let addQty = 1;
+let selectedCat = 'all';
+let showBought = true;
+let quickGridVisible = true;
+let selectedEmoji = '🛒';
+let editSelectedEmoji = '🛒';
+let deferredInstallPrompt = null;
+let unsubscribers = [];
+let activeUsers = {};
+
+// ════════════════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', async () => {
+  // Check if Firebase is configured
+  if (FIREBASE_CONFIG.apiKey === 'TWOJ_API_KEY') {
+    showDemoMode();
+  } else {
+    await initFirebase();
+  }
+
+  buildEmojiGrids();
+  buildCategoryStrip();
+  setupInputHandlers();
+  setupNetworkDetection();
+  setupInstallPrompt();
+
+  // Load user
+  const savedUser = localStorage.getItem('shopSyncUser');
+  if (savedUser) {
+    currentUser = JSON.parse(savedUser);
+    // Load shared list ID from URL or localStorage
+    const urlParams = new URLSearchParams(location.search);
+    const sharedList = urlParams.get('list');
+    listId = sharedList || localStorage.getItem('shopSyncListId') || generateId();
+    localStorage.setItem('shopSyncListId', listId);
+    startApp();
+  } else {
+    document.getElementById('userSetupScreen').style.display = 'flex';
+  }
+});
+
+// ════════════════════════════════════════════════════════════════
+//  DEMO MODE (no Firebase configured)
+// ════════════════════════════════════════════════════════════════
+function showDemoMode() {
+  // Fallback to localStorage for demo
+  toast('⚠️ Tryb demo — skonfiguruj Firebase dla sync online', 5000);
+  db = null; // use localStorage fallback
+}
+
+// ════════════════════════════════════════════════════════════════
+//  FIREBASE INIT
+// ════════════════════════════════════════════════════════════════
+async function initFirebase() {
+  try {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    db = firebase.firestore();
+    db.settings({ experimentalForceLongPolling: true });
+
+    // Enable offline persistence
+    await db.enablePersistence({ synchronizeTabs: true }).catch(err => {
+      if (err.code === 'failed-precondition') console.log('Multiple tabs open');
+      else if (err.code === 'unimplemented') console.log('Persistence not available');
+    });
+
+    setSyncStatus('connecting');
+    console.log('Firebase initialized');
+
+    // FCM
+    if ('Notification' in window && firebase.messaging) {
+      try {
+        messaging = firebase.messaging();
+      } catch(e) { console.log('FCM not available:', e); }
+    }
+  } catch(e) {
+    console.error('Firebase error:', e);
+    toast('⚠️ Błąd Firebase — pracujesz offline');
+    db = null;
+  }
+}
+
+// ════════════════════════════════════════════════════════════════
+//  START APP
+// ════════════════════════════════════════════════════════════════
+function startApp() {
+  document.getElementById('userSetupScreen').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'block';
+  updateHeaderUser();
+  updateShareLink();
+  subscribeToList();
+  subscribeToReceipts();
+  updatePresence();
+  renderQuickGrid('all');
+  setSyncStatus('live');
+}
+
+// ════════════════════════════════════════════════════════════════
+//  FIRESTORE SUBSCRIPTIONS
+// ════════════════════════════════════════════════════════════════
+function subscribeToList() {
+  // Unsubscribe previous
+  unsubscribers.forEach(u => u());
+  unsubscribers = [];
+
+  if (db) {
+    const ref = db.collection('lists').doc(listId).collection('items');
+    const unsub = ref.orderBy('createdAt', 'asc').onSnapshot(snapshot => {
+      items = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderList();
+      updateProgress();
+      setSyncStatus('live');
+    }, err => {
+      console.error('Firestore error:', err);
+      setSyncStatus('offline');
+      loadLocalFallback();
+    });
+    unsubscribers.push(unsub);
+  } else {
+    loadLocalFallback();
+  }
+}
+
+function subscribeToReceipts() {
+  if (!db) {
+    receipts = JSON.parse(localStorage.getItem('shopSyncReceipts_' + listId) || '[]');
+    return;
+  }
+  const ref = db.collection('lists').doc(listId).collection('receipts');
+  const unsub = ref.orderBy('date', 'desc').onSnapshot(snapshot => {
+    receipts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+    saveLocalFallback();
+  });
+  unsubscribers.push(unsub);
+}
+
+// ════════════════════════════════════════════════════════════════
+//  LOCAL FALLBACK (offline / demo mode)
+// ════════════════════════════════════════════════════════════════
+function loadLocalFallback() {
+  const raw = localStorage.getItem('shopSyncItems_' + listId);
+  if (raw) { items = JSON.parse(raw); renderList(); updateProgress(); }
+  receipts = JSON.parse(localStorage.getItem('shopSyncReceipts_' + listId) || '[]');
+}
+
+function saveLocalFallback() {
+  localStorage.setItem('shopSyncItems_' + listId, JSON.stringify(items));
+  localStorage.setItem('shopSyncReceipts_' + listId, JSON.stringify(receipts));
+}
+
+// ════════════════════════════════════════════════════════════════
+//  PRESENCE (active users)
+// ════════════════════════════════════════════════════════════════
+function updatePresence() {
+  if (!db || !currentUser) return;
+  const ref = db.collection('lists').doc(listId).collection('presence').doc(currentUser.id);
+  const update = () => ref.set({ name: currentUser.name, emoji: currentUser.emoji, ts: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+  update();
+  setInterval(update, 30000);
+
+  // Listen to active users
+  db.collection('lists').doc(listId).collection('presence')
+    .where('ts', '>', new Date(Date.now() - 60000))
+    .onSnapshot(snap => {
+      activeUsers = {};
+      snap.docs.forEach(d => { activeUsers[d.id] = d.data(); });
+      const count = Object.keys(activeUsers).length;
+      const badge = document.getElementById('activeUsersBadge');
+      const countEl = document.getElementById('activeUsersCount');
+      if (count > 1) { badge.style.display = 'flex'; countEl.textContent = count; }
+      else badge.style.display = 'none';
+    });
+}
+
+// ════════════════════════════════════════════════════════════════
+//  ITEM OPERATIONS
+// ════════════════════════════════════════════════════════════════
+async function addItem(name, emoji, unit, cat) {
+  name = name || document.getElementById('nameInput').value.trim();
+  if (!name) { toast('✏️ Wpisz nazwę produktu'); return; }
+
+  const note = document.getElementById('noteInput').value.trim();
+  const qty = addQty;
+  const unitVal = unit || document.getElementById('unitSelect').value;
+
+  if (!emoji) {
+    const found = PRODUCTS.find(p => p.name.toLowerCase() === name.toLowerCase());
+    emoji = found ? found.emoji : '🛍️';
+    cat = found ? found.cat : 'inne';
+  }
+
+  const item = {
+    name, emoji, note, qty, unit: unitVal, cat: cat || 'inne',
+    bought: false, boughtBy: null, boughtAt: null,
+    addedBy: currentUser.name, addedByEmoji: currentUser.emoji,
+    createdAt: db ? firebase.firestore.FieldValue.serverTimestamp() : new Date().toISOString(),
+  };
+
+  if (db) {
+    await db.collection('lists').doc(listId).collection('items').add(item);
+    // Send push notification to others
+    sendPushToList(`${currentUser.emoji} ${currentUser.name} dodał(a): ${name}`, 'ShopSync — nowy produkt');
+  } else {
+    item.id = generateId();
+    item.createdAt = new Date().toISOString();
+    items.push(item);
+    saveLocalFallback();
+    renderList();
+    updateProgress();
+  }
+
+  document.getElementById('nameInput').value = '';
+  document.getElementById('noteInput').value = '';
+  addQty = 1;
+  document.getElementById('addQtyDisplay').textContent = 1;
+  trackRecentlyUsed(name);
+  toast(`✅ Dodano: ${name}`);
+}
+
+async function quickAdd(name, emoji, unit, cat) {
+  document.getElementById('nameInput').value = name;
+  document.getElementById('unitSelect').value = unit || 'szt';
+  // Check if already in list
+  const existing = items.find(i => i.name === name && !i.bought);
+  if (existing) {
+    await changeItemQty(existing.id, 1);
+    toast(`+1 ${name} (${existing.qty + 1} łącznie)`);
+    document.getElementById('nameInput').value = '';
+    return;
+  }
+  await addItem(name, emoji, unit, cat);
+  renderQuickGrid(selectedCat); // refresh "in list" marks
+}
+
+async function toggleBought(id) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+
+  // Optimistic lock — prevent double-buy
+  if (item.buying) return;
+  item.buying = true;
+  renderList();
+
+  const newBought = !item.bought;
+  const update = {
+    bought: newBought,
+    boughtBy: newBought ? currentUser.name : null,
+    boughtByEmoji: newBought ? currentUser.emoji : null,
+    boughtAt: newBought ? (db ? firebase.firestore.FieldValue.serverTimestamp() : new Date().toISOString()) : null,
+  };
+
+  if (db) {
+    await db.collection('lists').doc(listId).collection('items').doc(id).update(update);
+    if (newBought) sendPushToList(`${currentUser.emoji} ${currentUser.name} kupił(a): ${item.name}`, 'ShopSync — zakup');
+  } else {
+    Object.assign(item, update);
+    item.buying = false;
+    saveLocalFallback();
+    renderList();
+    updateProgress();
+  }
+}
+
+async function changeItemQty(id, delta) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  const newQty = Math.max(1, (item.qty || 1) + delta);
+  if (db) {
+    await db.collection('lists').doc(listId).collection('items').doc(id).update({ qty: newQty });
+  } else {
+    item.qty = newQty;
+    saveLocalFallback();
+    renderList();
+  }
+}
+
+async function deleteItem(id) {
+  if (db) {
+    await db.collection('lists').doc(listId).collection('items').doc(id).delete();
+  } else {
+    const idx = items.findIndex(i => i.id === id);
+    if (idx > -1) { items.splice(idx, 1); saveLocalFallback(); renderList(); updateProgress(); }
+  }
+}
+
+async function clearBought() {
+  const bought = items.filter(i => i.bought);
+  if (!bought.length) { toast('Brak kupionych produktów'); return; }
+  if (db) {
+    const batch = db.batch();
+    bought.forEach(i => batch.delete(db.collection('lists').doc(listId).collection('items').doc(i.id)));
+    await batch.commit();
+  } else {
+    items = items.filter(i => !i.bought);
+    saveLocalFallback();
+    renderList();
+    updateProgress();
+  }
+  toast(`🧹 Usunięto ${bought.length} kupionych`);
+}
+
+async function clearAllBought() {
+  if (!confirm('Usunąć wszystkie kupione produkty z listy?')) return;
+  clearBought();
+}
+
+// ════════════════════════════════════════════════════════════════
+//  RECEIPT OPERATIONS
+// ════════════════════════════════════════════════════════════════
+function openReceiptModal() {
+  const store = document.getElementById('storeInput').value.trim();
+  document.getElementById('receiptStore').value = store;
+  document.getElementById('receiptAmount').value = '';
+  document.getElementById('receiptNote').value = '';
+  openModal('receiptModal');
+}
+
+async function saveReceipt() {
+  const amount = parseFloat(document.getElementById('receiptAmount').value);
+  if (isNaN(amount) || amount <= 0) { toast('💰 Wpisz prawidłową kwotę'); return; }
+
+  const store = document.getElementById('receiptStore').value.trim() || 'Nieznany sklep';
+  const note = document.getElementById('receiptNote').value.trim();
+  const boughtItems = items.filter(i => i.bought);
+
+  const receipt = {
+    amount,
+    store,
+    note,
+    date: db ? firebase.firestore.FieldValue.serverTimestamp() : new Date().toISOString(),
+    dateStr: new Date().toISOString().split('T')[0],
+    itemCount: boughtItems.length,
+    items: boughtItems.map(i => ({ name: i.name, emoji: i.emoji, qty: i.qty })),
+    addedBy: currentUser.name,
+    addedByEmoji: currentUser.emoji,
+  };
+
+  if (db) {
+    await db.collection('lists').doc(listId).collection('receipts').add(receipt);
+  } else {
+    receipt.id = generateId();
+    receipts.unshift(receipt);
+    localStorage.setItem('shopSyncReceipts_' + listId, JSON.stringify(receipts));
+  }
+
+  closeModal('receiptModal');
+  toast(`🧾 Rachunek ${amount.toFixed(2)} zł zapisany!`);
+  renderReports();
+}
+
+// ════════════════════════════════════════════════════════════════
+//  RENDER — LIST
+// ════════════════════════════════════════════════════════════════
+function renderList() {
+  const container = document.getElementById('itemsContainer');
+  const empty = document.getElementById('emptyState');
+  const actionRow = document.getElementById('actionRow');
+
+  const pending = items.filter(i => !i.bought);
+  const bought   = items.filter(i => i.bought);
+  const visible  = showBought ? [...pending, ...bought] : pending;
+
+  document.getElementById('listCountLabel').textContent = pending.length ? `${pending.length} pozostało` : '';
+  document.getElementById('navBadge').textContent = pending.length;
+  document.getElementById('navBadge').style.display = pending.length ? 'flex' : 'none';
+
+  if (visible.length === 0) {
+    container.style.display = 'none';
+    empty.style.display = 'block';
+    actionRow.style.setProperty('display', 'none', 'important');
+    return;
+  }
+
+  container.style.display = 'flex';
+  empty.style.display = 'none';
+  actionRow.style.setProperty('display', bought.length > 0 ? 'flex' : 'none', 'important');
+
+  container.innerHTML = '';
+
+  // Pending items
+  pending.forEach(item => container.appendChild(createItemEl(item)));
+
+  // Bought divider + items
+  if (showBought && bought.length > 0) {
+    const divider = document.createElement('div');
+    divider.className = 'bought-divider';
+    divider.textContent = `Kupione (${bought.length})`;
+    container.appendChild(divider);
+    bought.forEach(item => container.appendChild(createItemEl(item)));
+  }
+
+  // Attach swipe handlers
+  container.querySelectorAll('.item-card').forEach(addSwipeToDelete);
+}
+
+function createItemEl(item) {
+  const div = document.createElement('div');
+  div.className = `item-card${item.bought ? ' bought' : ''}${item.buying ? ' buying' : ''}`;
+  div.dataset.id = item.id;
+
+  div.innerHTML = `
+    <div class="item-delete-layer">🗑</div>
+    <div class="item-check ${item.bought ? 'checked' : ''} ${item.buying ? 'buying' : ''}" onclick="toggleBought('${item.id}')">
+      ${item.bought ? '✓' : item.buying ? '↻' : ''}
+    </div>
+    <div class="item-emoji">${item.emoji}</div>
+    <div class="item-body min-w0">
+      <div class="item-name${item.bought ? ' striked' : ''} ellipsis">${item.name}</div>
+      <div class="item-meta">
+        ${item.qty > 1 ? `<span>${item.qty} ${item.unit || 'szt'}</span>` : `<span>${item.unit || 'szt'}</span>`}
+        ${item.note ? `<span>· ${item.note}</span>` : ''}
+        ${item.boughtBy ? `<span class="item-buyer">✓ ${item.boughtByEmoji || ''} ${item.boughtBy}</span>` : `<span>dodał: ${item.addedByEmoji || ''} ${item.addedBy || ''}</span>`}
+      </div>
+    </div>
+    <div class="item-qty-ctrl">
+      <button class="iqbtn" onclick="changeItemQty('${item.id}',-1)">−</button>
+      <div class="iq-val">${item.qty || 1}</div>
+      <button class="iqbtn" onclick="changeItemQty('${item.id}',1)">+</button>
+    </div>
+    <button class="item-del" onclick="deleteItem('${item.id}')">✕</button>
+  `;
+  return div;
+}
+
+// ════════════════════════════════════════════════════════════════
+//  RENDER — PROGRESS
+// ════════════════════════════════════════════════════════════════
+function updateProgress() {
+  const total = items.length;
+  const done  = items.filter(i => i.bought).length;
+  const pct   = total === 0 ? 0 : Math.round(done / total * 100);
+
+  document.getElementById('progressNums').innerHTML = `${done}<span class="f16 c-t3">/${total}</span>`;
+  document.getElementById('progressLabel').textContent = total === done && total > 0 ? '🎉 Zakupy gotowe!' : `produktów do kupienia`;
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressBar').style.width = pct + '%';
+
+  const titleEl = document.getElementById('listTitle');
+  titleEl.textContent = pct === 100 && total > 0 ? '🎉 Wszystko kupione!' : 'Lista zakupów';
+}
+
+// ════════════════════════════════════════════════════════════════
+//  QUICK GRID
+// ════════════════════════════════════════════════════════════════
+function buildCategoryStrip() {
+  const strip = document.getElementById('catStrip');
+  strip.innerHTML = CATEGORIES.map(c =>
+    `<div class="cat-chip ${c.id === 'all' ? 'active' : ''}" data-cat="${c.id}" onclick="selectCat('${c.id}', this)">
+      ${c.emoji} ${c.label}
+    </div>`
+  ).join('');
+}
+
+function selectCat(cat, el) {
+  selectedCat = cat;
+  document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderQuickGrid(cat);
+}
+
+function renderQuickGrid(cat) {
+  const grid = document.getElementById('quickGrid');
+  const inListNames = new Set(items.filter(i => !i.bought).map(i => i.name));
+
+  let list;
+  if (cat === 'top') {
+    list = TOP10;
+  } else if (cat === 'ostatnie') {
+    const recent = getRecentlyUsed();
+    list = recent.length ? recent : TOP10;
+  } else if (cat === 'all') {
+    list = PRODUCTS.slice(0, 36);
+  } else {
+    list = PRODUCTS.filter(p => p.cat === cat);
+  }
+
+  grid.innerHTML = list.map(p =>
+    `<div class="quick-item${inListNames.has(p.name) ? ' in-list' : ''}"
+         onclick="quickAdd('${p.name.replace(/'/g,"\\'")}','${p.emoji}','${p.unit}','${p.cat}')">
+      <div class="qi-emoji">${p.emoji}</div>
+      <div class="qi-name">${p.name}</div>
+    </div>`
+  ).join('');
+}
+
+// ── Recently used (localStorage) ──
+function getRecentlyUsed() {
+  const raw = localStorage.getItem('shopSync_recent_' + listId);
+  if (!raw) return [];
+  try {
+    const names = JSON.parse(raw); // array of names, newest first
+    return names.slice(0, 24).map(n => {
+      const p = PRODUCTS.find(x => x.name === n) || TOP10.find(x => x.name === n);
+      return p || null;
+    }).filter(Boolean);
+  } catch { return []; }
+}
+
+function trackRecentlyUsed(name) {
+  const key = 'shopSync_recent_' + listId;
+  let arr = [];
+  try { arr = JSON.parse(localStorage.getItem(key) || '[]'); } catch {}
+  arr = [name, ...arr.filter(n => n !== name)].slice(0, 30);
+  localStorage.setItem(key, JSON.stringify(arr));
+}
+
+function toggleQuickGrid() {
+  quickGridVisible = !quickGridVisible;
+  document.getElementById('quickSection').style.display = quickGridVisible ? 'block' : 'none';
+  document.getElementById('quickToggleBtn').textContent = quickGridVisible ? 'Zwiń ▲' : 'Rozwiń ▼';
+}
+
+// ════════════════════════════════════════════════════════════════
+//  REPORTS
+// ════════════════════════════════════════════════════════════════
+function renderReports() {
+  const days = parseInt(document.getElementById('reportRange').value);
+  const cutoff = new Date(Date.now() - days * 86400000).toISOString().split('T')[0];
+  const filtered = receipts.filter(r => (r.dateStr || '').slice(0, 10) >= cutoff);
+
+  const totalSpend = filtered.reduce((s, r) => s + (r.amount || 0), 0);
+  const totalItems = filtered.reduce((s, r) => s + (r.itemCount || 0), 0);
+
+  document.getElementById('reportTotalSpend').textContent = totalSpend.toFixed(2) + ' zł';
+  document.getElementById('reportTotalItems').textContent = totalItems;
+
+  // Store spend bars
+  const storeSpend = {};
+  filtered.forEach(r => { storeSpend[r.store] = (storeSpend[r.store] || 0) + r.amount; });
+  const maxStore = Math.max(...Object.values(storeSpend), 1);
+  document.getElementById('storeSpendBars').innerHTML = Object.entries(storeSpend)
+    .sort((a,b) => b[1]-a[1]).slice(0, 6)
+    .map(([s,v]) => `
+      <div class="spend-bar-row">
+        <div class="spend-bar-label ellipsis">${s}</div>
+        <div class="spend-bar-bg"><div class="spend-bar-fill" style="width:${(v/maxStore*100).toFixed(0)}%"></div></div>
+        <div class="spend-bar-val">${v.toFixed(0)} zł</div>
+      </div>`).join('') || '<div class="f13 c-t3">Brak danych</div>';
+
+  // Group by day
+  const byDay = {};
+  filtered.forEach(r => {
+    const d = (r.dateStr || '').slice(0, 10) || formatDate(r.date);
+    if (!byDay[d]) byDay[d] = [];
+    byDay[d].push(r);
+  });
+
+  const dailyEl = document.getElementById('dailyReports');
+  const emptyEl = document.getElementById('emptyReports');
+
+  if (!Object.keys(byDay).length) {
+    dailyEl.innerHTML = '';
+    emptyEl.style.display = 'block';
+    return;
+  }
+  emptyEl.style.display = 'none';
+
+  dailyEl.innerHTML = Object.entries(byDay)
+    .sort((a,b) => b[0].localeCompare(a[0]))
+    .map(([day, dayReceipts]) => {
+      const dayTotal = dayReceipts.reduce((s, r) => s + r.amount, 0);
+      const dayItems = dayReceipts.reduce((s, r) => s + (r.itemCount || 0), 0);
+      const dateLabel = formatDayLabel(day);
+      return `
+        <div class="report-day-card">
+          <div class="report-day-header" onclick="toggleDayReport(this)">
+            <div>
+              <div class="report-day-date">${dateLabel}</div>
+              <div class="report-day-meta">${dayItems} produktów · ${dayReceipts.length} paragon(y)</div>
+            </div>
+            <div>
+              <div class="report-day-total">${dayTotal.toFixed(2)} zł</div>
+            </div>
+          </div>
+          <div class="report-day-body" style="display:none">
+            ${dayReceipts.map(r => `
+              <div class="report-receipt">
+                <div>
+                  <div class="f14 fw800">🏪 ${r.store}</div>
+                  <div class="f12 c-t3 mt2">${r.itemCount || 0} produktów${r.note ? ' · ' + r.note : ''} · ${r.addedByEmoji || ''} ${r.addedBy || ''}</div>
+                  ${r.items && r.items.length ? `<div class="f12 c-t3 mt4">${r.items.slice(0,5).map(i=>`${i.emoji} ${i.name}${i.qty>1?' ×'+i.qty:''}`).join(', ')}${r.items.length>5?' +więcej':''}</div>` : ''}
+                </div>
+                <div class="f18 fw900 c-g">${r.amount.toFixed(2)} zł</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+    }).join('');
+}
+
+function toggleDayReport(header) {
+  const body = header.nextElementSibling;
+  body.style.display = body.style.display === 'none' ? 'block' : 'none';
+}
+
+// ════════════════════════════════════════════════════════════════
+//  STATS
+// ════════════════════════════════════════════════════════════════
+function renderStats() {
+  const totalSpend = receipts.reduce((s, r) => s + (r.amount || 0), 0);
+  const avgBasket = receipts.length ? (totalSpend / receipts.length).toFixed(2) : 0;
+  document.getElementById('statAvgBasket').textContent = avgBasket + ' zł';
+  document.getElementById('statShoppingDays').textContent = new Set(receipts.map(r => r.dateStr)).size;
+
+  // Fav store
+  const storeCount = {};
+  receipts.forEach(r => { storeCount[r.store] = (storeCount[r.store] || 0) + 1; });
+  const fav = Object.entries(storeCount).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('statFavStore').textContent = fav ? `🏪 ${fav[0]} (${fav[1]}×)` : '—';
+
+  // Weekly bars
+  const weeks = {};
+  receipts.forEach(r => {
+    const d = new Date(r.dateStr || r.date?.seconds ? new Date(r.date.seconds*1000) : new Date());
+    const week = `${d.getFullYear()}-W${getWeekNum(d)}`;
+    weeks[week] = (weeks[week] || 0) + r.amount;
+  });
+  const maxWeek = Math.max(...Object.values(weeks), 1);
+  document.getElementById('weeklyBars').innerHTML = Object.entries(weeks)
+    .sort((a,b)=>a[0].localeCompare(b[0])).slice(-8)
+    .map(([w,v]) => `
+      <div class="spend-bar-row">
+        <div class="spend-bar-label">${w.split('-W')[1] ? 'Tyg. '+w.split('-W')[1] : w}</div>
+        <div class="spend-bar-bg"><div class="spend-bar-fill" style="width:${(v/maxWeek*100).toFixed(0)}%"></div></div>
+        <div class="spend-bar-val">${v.toFixed(0)} zł</div>
+      </div>`).join('') || '<div class="f13 c-t3">Brak danych</div>';
+
+  // Top products (from receipts items arrays)
+  const productCount = {};
+  receipts.forEach(r => (r.items || []).forEach(i => {
+    productCount[i.name] = (productCount[i.name] || 0) + (i.qty || 1);
+  }));
+  const maxProduct = Math.max(...Object.values(productCount), 1);
+  document.getElementById('topProductsBars').innerHTML = Object.entries(productCount)
+    .sort((a,b)=>b[1]-a[1]).slice(0, 10)
+    .map(([name, count]) => {
+      const p = PRODUCTS.find(x => x.name === name);
+      return `
+        <div class="spend-bar-row">
+          <div class="spend-bar-label ellipsis">${p ? p.emoji : '🛍️'} ${name}</div>
+          <div class="spend-bar-bg"><div class="spend-bar-fill" style="width:${(count/maxProduct*100).toFixed(0)}%"></div></div>
+          <div class="spend-bar-val">${count} szt</div>
+        </div>`;
+    }).join('') || '<div class="f13 c-t3">Brak danych</div>';
+}
+
+// ════════════════════════════════════════════════════════════════
+//  PUSH NOTIFICATIONS
+// ════════════════════════════════════════════════════════════════
+async function requestNotifications() {
+  if (!('Notification' in window)) { toast('❌ Twoja przeglądarka nie obsługuje powiadomień'); return; }
+  if (!messaging) { toast('⚠️ Skonfiguruj Firebase dla powiadomień push'); return; }
+
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { toast('❌ Powiadomienia zablokowane'); return; }
+    const token = await messaging.getToken({ vapidKey: VAPID_KEY });
+    if (token) {
+      // Save token to Firestore
+      if (db && currentUser) {
+        await db.collection('lists').doc(listId).collection('tokens').doc(currentUser.id).set({ token, ts: new Date().toISOString() });
+      }
+      localStorage.setItem('fcmToken', token);
+      document.getElementById('notifStatus').textContent = '✅ Powiadomienia aktywne';
+      document.getElementById('notifBtn').textContent = '✅ Powiadomienia włączone';
+      document.getElementById('notifBtn').disabled = true;
+      toast('🔔 Powiadomienia włączone!');
+    }
+  } catch(e) {
+    console.error('FCM error:', e);
+    // Fallback: browser Notification API
+    if (Notification.permission === 'granted') {
+      toast('🔔 Powiadomienia lokalne aktywne (FCM wymaga HTTPS)');
+      document.getElementById('notifStatus').textContent = '✅ Powiadomienia lokalne';
+    }
+  }
+}
+
+// In-app notification (for same device)
+function sendLocalNotif(title, body) {
+  if (Notification.permission === 'granted') {
+    new Notification(title, { body, icon: '/icon-192.png', badge: '/icon-72.png' });
+  }
+  showNotifBanner(title, body);
+}
+
+function sendPushToList(body, title = 'ShopSync') {
+  // In production: call Firebase Cloud Function to send FCM push
+  // For demo: show in-app banner to all tabs via BroadcastChannel
+  sendLocalNotif(title, body);
+  if (window.BroadcastChannel) {
+    const bc = new BroadcastChannel('shopsync_notif');
+    bc.postMessage({ title, body, listId });
+    bc.close();
+  }
+}
+
+function showNotifBanner(title, body) {
+  document.getElementById('notifBannerText').textContent = `${title}: ${body}`;
+  const banner = document.getElementById('notifBanner');
+  banner.classList.add('show');
+  setTimeout(() => banner.classList.remove('show'), 4000);
+}
+
+function closeNotifBanner() {
+  document.getElementById('notifBanner').classList.remove('show');
+}
+
+// Listen for push from other tabs
+if (window.BroadcastChannel) {
+  const bc = new BroadcastChannel('shopsync_notif');
+  bc.onmessage = (e) => {
+    if (e.data.listId === listId) showNotifBanner(e.data.title, e.data.body);
+  };
+}
+
+// ════════════════════════════════════════════════════════════════
+//  USER MANAGEMENT
+// ════════════════════════════════════════════════════════════════
+const AVATARS = USER_EMOJIS;
+
+function buildEmojiGrids() {
+  const makeGrid = (id, onSelect) => {
+    const el = document.getElementById(id);
+    el.innerHTML = AVATARS.map(e =>
+      `<div class="user-emoji-opt" onclick="selectEmoji('${e}','${id}','${onSelect}')">${e}</div>`
+    ).join('');
+  };
+  makeGrid('emojiGrid', 'setup');
+  makeGrid('editEmojiGrid', 'edit');
+
+  // Default select first
+  const first = document.querySelector('#emojiGrid .user-emoji-opt');
+  if (first) { first.classList.add('selected'); selectedEmoji = AVATARS[0]; }
+}
+
+function selectEmoji(emoji, gridId, mode) {
+  document.querySelectorAll(`#${gridId} .user-emoji-opt`).forEach(e => e.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+  if (mode === 'setup') selectedEmoji = emoji;
+  else editSelectedEmoji = emoji;
+}
+
+function saveUser() {
+  const name = document.getElementById('userNameInput').value.trim();
+  if (!name) { toast('✏️ Wpisz swoje imię'); return; }
+  currentUser = { id: generateId(), name, emoji: selectedEmoji };
+  localStorage.setItem('shopSyncUser', JSON.stringify(currentUser));
+  listId = localStorage.getItem('shopSyncListId') || generateId();
+  localStorage.setItem('shopSyncListId', listId);
+  startApp();
+}
+
+function openUserModal() {
+  document.getElementById('editNameInput').value = currentUser?.name || '';
+  editSelectedEmoji = currentUser?.emoji || AVATARS[0];
+  document.querySelectorAll('#editEmojiGrid .user-emoji-opt').forEach(e => {
+    e.classList.toggle('selected', e.textContent === editSelectedEmoji);
+  });
+  openModal('userModal');
+}
+
+function updateUser() {
+  const name = document.getElementById('editNameInput').value.trim();
+  if (!name) { toast('✏️ Wpisz swoje imię'); return; }
+  currentUser = { ...currentUser, name, emoji: editSelectedEmoji };
+  localStorage.setItem('shopSyncUser', JSON.stringify(currentUser));
+  updateHeaderUser();
+  closeModal('userModal');
+  toast('✅ Profil zaktualizowany');
+}
+
+function updateHeaderUser() {
+  if (!currentUser) return;
+  document.getElementById('headerAvatar').textContent = currentUser.emoji;
+  document.getElementById('settingsAvatar').textContent = currentUser.emoji;
+  document.getElementById('settingsName').textContent = currentUser.name;
+  document.getElementById('settingsId').textContent = `ID: ${currentUser.id?.slice(0, 8) || '—'}`;
+  updateShareLink();
+}
+
+// ════════════════════════════════════════════════════════════════
+//  SHARING
+// ════════════════════════════════════════════════════════════════
+function updateShareLink() {
+  const url = `${location.origin}${location.pathname}?list=${listId}`;
+  const el = document.getElementById('shareLinkDisplay');
+  if (el) el.textContent = url;
+}
+
+function copyShareLink() {
+  const url = `${location.origin}${location.pathname}?list=${listId}`;
+  navigator.clipboard.writeText(url)
+    .then(() => toast('✅ Link skopiowany!'))
+    .catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = url; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      toast('✅ Link skopiowany!');
+    });
+}
+
+function shareNative() {
+  const url = `${location.origin}${location.pathname}?list=${listId}`;
+  const text = `🛒 Dołącz do mojej listy zakupów w ShopSync!`;
+  if (navigator.share) {
+    navigator.share({ title: 'ShopSync', text, url }).catch(() => {});
+  } else {
+    window.open(`https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`, '_blank');
+  }
+}
+
+// ════════════════════════════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════════════════════════════
+const PAGES = { list: 'pageList', reports: 'pageReports', stats: 'pageStats', settings: 'pageSettings' };
+const NAV_IDS = { list: 'navList', reports: 'navReports', stats: 'navStats', settings: 'navSettings' };
+let currentPage = 'list';
+
+function switchPage(page) {
+  Object.values(PAGES).forEach(id => document.getElementById(id).classList.remove('active'));
+  Object.values(NAV_IDS).forEach(id => document.getElementById(id)?.classList.remove('active'));
+  document.getElementById(PAGES[page]).classList.add('active');
+  document.getElementById(NAV_IDS[page])?.classList.add('active');
+  currentPage = page;
+  if (page === 'reports') renderReports();
+  if (page === 'stats') renderStats();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function scrollToAddForm() {
+  if (currentPage !== 'list') switchPage('list');
+  setTimeout(() => {
+    document.getElementById('nameInput').focus();
+    document.getElementById('nameInput').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 100);
+}
+
+// ════════════════════════════════════════════════════════════════
+//  SWIPE TO DELETE
+// ════════════════════════════════════════════════════════════════
+function addSwipeToDelete(card) {
+  let startX = 0, startY = 0, dx = 0, moved = false;
+  card.addEventListener('touchstart', e => {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    moved = false; dx = 0;
+  }, {passive: true});
+  card.addEventListener('touchmove', e => {
+    dx = e.touches[0].clientX - startX;
+    const dy = Math.abs(e.touches[0].clientY - startY);
+    if (dy > 15) return; // scrolling vertically
+    moved = true;
+    if (dx < -20) card.classList.add('swipe-reveal');
+    else card.classList.remove('swipe-reveal');
+  }, {passive: true});
+  card.addEventListener('touchend', () => {
+    if (moved && dx < -60) deleteItem(card.dataset.id);
+    else card.classList.remove('swipe-reveal');
+  });
+}
+
+// ════════════════════════════════════════════════════════════════
+//  MODALS
+// ════════════════════════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
+});
+
+// ════════════════════════════════════════════════════════════════
+//  SYNC STATUS
+// ════════════════════════════════════════════════════════════════
+function setSyncStatus(status) {
+  const dot = document.getElementById('syncDot');
+  const label = document.getElementById('syncLabel');
+  dot.className = 'sync-dot ' + status;
+  label.textContent = { live: 'online', connecting: 'łączenie...', offline: 'offline' }[status] || status;
+}
+
+// ════════════════════════════════════════════════════════════════
+//  NETWORK DETECTION
+// ════════════════════════════════════════════════════════════════
+function setupNetworkDetection() {
+  const bar = document.getElementById('offlineBar');
+  const update = () => {
+    bar.classList.toggle('show', !navigator.onLine);
+    setSyncStatus(navigator.onLine ? (db ? 'live' : 'offline') : 'offline');
+  };
+  window.addEventListener('online', update);
+  window.addEventListener('offline', update);
+  update();
+}
+
+// ════════════════════════════════════════════════════════════════
+//  PWA INSTALL
+// ════════════════════════════════════════════════════════════════
+function setupInstallPrompt() {
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    document.getElementById('installPrompt').classList.add('show');
+  });
+}
+
+async function installApp() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === 'accepted') { document.getElementById('installPrompt').classList.remove('show'); toast('✅ Zainstalowano!'); }
+    deferredInstallPrompt = null;
+  } else {
+    toast('💡 Safari: Udostępnij → Dodaj do ekranu głównego');
+  }
+}
+
+function dismissInstall() { document.getElementById('installPrompt').classList.remove('show'); }
+
+// ════════════════════════════════════════════════════════════════
+//  INPUTS
+// ════════════════════════════════════════════════════════════════
+function setupInputHandlers() {
+  const nameInput = document.getElementById('nameInput');
+  nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') { closeSearch(); addItem(); } });
+  nameInput.addEventListener('input', e => handleSearchInput(e.target.value));
+  nameInput.addEventListener('blur', () => setTimeout(closeSearch, 200));
+  document.getElementById('storeInput').style.cssText += ';color:#fff;';
+}
+
+// ── Smart Search / Autocomplete ──
+let searchEl = null;
+
+function handleSearchInput(val) {
+  if (!val || val.length < 1) { closeSearch(); return; }
+  const q = val.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const allProds = [...TOP10, ...PRODUCTS];
+  const seen = new Set();
+  const matches = allProds.filter(p => {
+    if (seen.has(p.name)) return false;
+    seen.add(p.name);
+    const norm = p.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+    return norm.includes(q);
+  }).slice(0, 7);
+
+  if (!matches.length) { closeSearch(); return; }
+  showSearch(matches);
+}
+
+function showSearch(matches) {
+  closeSearch();
+  const input = document.getElementById('nameInput');
+  const wrap = input.closest('.add-form');
+  searchEl = document.createElement('div');
+  searchEl.style.cssText = `
+    position:absolute; z-index:400; background:var(--card);
+    border:1.5px solid var(--border2); border-radius:var(--r);
+    box-shadow:var(--shadow-lg); overflow:hidden;
+    width:${wrap.offsetWidth}px; left:0; top:${wrap.offsetTop + input.offsetTop + input.offsetHeight + 4}px;
+  `;
+  // Attach to parent of .add-form
+  wrap.style.position = 'relative';
+  wrap.appendChild(searchEl);
+  searchEl.innerHTML = matches.map(p =>
+    `<div onclick="selectSearch('${p.name.replace(/'/g,"\\'")}','${p.emoji}','${p.unit}','${p.cat}')"
+          style="display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border);font-size:14px;font-weight:600;"
+          onmouseenter="this.style.background='var(--gxlt)'" onmouseleave="this.style.background=''">
+      <span style="font-size:22px">${p.emoji}</span>
+      <span style="flex:1">${p.name}</span>
+      <span style="font-size:11px;color:var(--t4)">${p.unit}</span>
+    </div>`
+  ).join('');
+}
+
+function selectSearch(name, emoji, unit, cat) {
+  document.getElementById('nameInput').value = name;
+  document.getElementById('unitSelect').value = unit || 'szt';
+  closeSearch();
+  addItem(name, emoji, unit, cat);
+}
+
+function closeSearch() {
+  if (searchEl) { searchEl.remove(); searchEl = null; }
+}
+
+function changeAddQty(delta) {
+  addQty = Math.max(1, Math.min(99, addQty + delta));
+  document.getElementById('addQtyDisplay').textContent = addQty;
+}
+
+function toggleShowBought() {
+  showBought = !showBought;
+  document.getElementById('showBoughtBtn').style.opacity = showBought ? '1' : '.4';
+  renderList();
+}
+
+// ════════════════════════════════════════════════════════════════
+//  UTILS
+// ════════════════════════════════════════════════════════════════
+function generateId() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+
+function toast(msg, duration = 2500) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), duration);
+}
+
+function formatDate(ts) {
+  if (!ts) return '';
+  if (ts.seconds) return new Date(ts.seconds * 1000).toISOString().split('T')[0];
+  return new Date(ts).toISOString().split('T')[0];
+}
+
+function formatDayLabel(dateStr) {
+  const d = new Date(dateStr);
+  const today = new Date().toISOString().split('T')[0];
+  const yest  = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+  if (dateStr === today) return '📅 Dzisiaj';
+  if (dateStr === yest)  return '📆 Wczoraj';
+  return `📅 ${d.toLocaleDateString('pl-PL', { weekday:'long', day:'numeric', month:'long' })}`;
+}
+
+function getWeekNum(d) {
+  const start = new Date(d.getFullYear(), 0, 1);
+  return Math.ceil(((d - start) / 86400000 + start.getDay() + 1) / 7);
+}
+
+function resetApp() {
+  if (!confirm('Czy na pewno chcesz zresetować aplikację? Dane lokalne zostaną usunięte.')) return;
+  localStorage.clear();
+  location.reload();
+}
+</script>
+</body>
+</html>
